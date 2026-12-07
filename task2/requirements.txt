@@ -1,0 +1,9 @@
+-r requirements-test.txt
+python-dotenv>=1,<2
+litellm>=1.83,<2
+sentence-transformers>=3.4,<6
+transformers>=4.51,<5
+torch>=2.6,<3
+spacy>=3.8,<4
+nltk>=3.9,<4
+language_tool_python>=3,<4
