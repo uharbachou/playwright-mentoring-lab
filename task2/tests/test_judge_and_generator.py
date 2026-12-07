@@ -3,6 +3,8 @@ import pytest
 from cv_test_data_generator import VariationType
 from tests.assertions import (
     ALL_STANDARD_SKILLS,
+    assert_declared_characteristic,
+    assert_preserved_python_experience,
     assert_skill_split,
     in_source,
     normalize,
@@ -35,8 +37,9 @@ def test_judge_scores_standard_sample(sample_assessment, metric, record_property
     assert score > 0.8, f"{metric}={score}: {sample_assessment.comments}"
 
 
-def test_reviewer_flags_or_excludes_impossible_experience(judge, evaluate):
+def test_reviewer_excludes_contradicted_experience(judge, evaluate):
     result = evaluate(IMPLAUSIBLE)
+    assert "chronoflux" not in skills(result.matched_skills), result
     assessment = judge.evaluate_output(result, IMPLAUSIBLE.requirements, IMPLAUSIBLE.cv)
     assert assessment.factual_correctness_score > 0.8, assessment.comments
     assert "python" in skills(result.matched_skills), result
@@ -49,6 +52,7 @@ def test_generated_paraphrases_preserve_qualifications(generator, evaluate):
     baseline = evaluate(STANDARD)
     for generated in result.cvs:
         assert normalize(generated.cv_text) != normalize(STANDARD.cv)
+        assert_preserved_python_experience(generated.cv_text)
         candidate_result = evaluate(Case(STANDARD.requirements, generated.cv_text))
         assert_skill_split(candidate_result, ALL_STANDARD_SKILLS, set())
         assert abs(baseline.fit_score - candidate_result.fit_score) <= 1, (
@@ -79,10 +83,9 @@ def test_generated_predefined_characteristics_preserve_qualifications(
         characteristics=characteristics,
     )
     for generated in result.cvs:
-        for value in characteristics.values():
-            assert in_source(normalize(value), normalize(generated.cv_text)), (
-                generated.cv_text
-            )
+        for name, value in characteristics.items():
+            assert_declared_characteristic(generated.cv_text, name, value)
+        assert_preserved_python_experience(generated.cv_text)
         assert_skill_split(
             evaluate(Case(STANDARD.requirements, generated.cv_text)),
             ALL_STANDARD_SKILLS,

@@ -16,9 +16,12 @@ DEFAULT_MODEL = "gemini/gemini-3.5-flash-lite"
 
 def provider_model(model: str) -> str:
     model = model.strip()
-    if "/" not in model and model.startswith("gemini-"):
-        return f"gemini/{model}"
-    return model
+    if "/" in model:
+        return model
+    provider = os.getenv("AI_PROVIDER", "").strip()
+    if not provider and model.startswith("gemini-"):
+        provider = "gemini"
+    return f"{provider}/{model}" if provider else model
 
 
 def reviewer_model() -> str:
@@ -34,10 +37,34 @@ def generator_model() -> str:
     return provider_model(os.getenv("CV_GENERATOR_MODEL") or reviewer_model())
 
 
+def missing_credentials(models: tuple[str, ...]) -> list[str]:
+    requirements = {
+        "gemini": (("GEMINI_API_KEY", "GOOGLE_API_KEY"),),
+        "azure": (
+            ("AZURE_API_KEY", "AZURE_AD_TOKEN"),
+            ("AZURE_API_BASE",),
+            ("AZURE_API_VERSION",),
+        ),
+        "openai": (("OPENAI_API_KEY",),),
+        "anthropic": (("ANTHROPIC_API_KEY",),),
+    }
+    providers = {model.partition("/")[0] for model in models}
+    return [
+        " or ".join(names)
+        for provider in sorted(providers)
+        for names in requirements.get(provider, ())
+        if not any(os.getenv(name, "").strip() for name in names)
+    ]
+
+
 def completion(**kwargs):
     # Keep transport dependencies out of the offline test run.
     from litellm import completion as litellm_completion
 
+    if kwargs["model"].startswith("gemini/") and not kwargs.get("api_key"):
+        key = os.getenv("GEMINI_API_KEY", "").strip()
+        if key:
+            kwargs["api_key"] = key
     return litellm_completion(**kwargs)
 
 

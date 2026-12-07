@@ -4,42 +4,58 @@ Task 2 — отчёт pytest
 Проверить структуру, навыки и качество объяснений CandidateCVReviewer
 для примера из задания и для пустых требований и резюме.
 
-Локальные тесты от 7 декабря 2026 года
-Python 3.13, pytest 9.2.0. 22 passed, 60 deselected.
-Запуск: python -m pytest -m "not live"
-Включены разбор фиксированных ответов для примера и пустого ввода,
-валидация схемы, выбор провайдера и сохранение JSON.
-
-Полный прогон от 3 декабря 2026 года
-Qwen2.5-3B-Instruct Q4_K_M через llama.cpp на CPU и LiteLLM.
-50 passed, 32 failed, 0 skipped в 285,34 секунды.
-В итог входят 22 локальные проверки и 60 проверок с моделью.
-Запуск: python -m pytest --live -v --junitxml=results/full.xml
+Прогон от 7 декабря 2026 года
+Python 3.13, pytest 9.2.0, LiteLLM 1.112.1.
+Qwen2.5-3B-Instruct Q4_K_M через llama.cpp на CPU.
+95 passed, 15 failed, 0 skipped в 158.53 секунды.
+Локальные проверки — 49/49 прошли.
+Проверки с моделью и NLP — 46/61 прошли.
+Предыдущий прогон до исправлений дал 31 сбой из 60 live-проверок.
 
 Пример из задания
-- Грамматика, токсичность, VADER и пять метрик CVJudge прошли пороги.
-- Список сопоставленных навыков включал «experience in AI/ML». Это
-  соответствует AI/ML, но текущая нормализация посчитала его другим
-  навыком. Ошибка этого теста связана со словарём синонимов.
-- Объяснение заняло 4 предложения при лимите 3. DistilBERT классифицировал
-  тон как NEGATIVE с уверенностью 0,849. NER отметил «john do» как
-  неподкреплённую сущность, которую нужно проверить по исходному тексту.
-- Одна оценка заняла 10,678 секунды при пороге менее 2 секунд.
+- Структура — PASS
+- Точность сопоставления навыков — PASS
+- Проверка неподкреплённых сущностей — PASS
+- Грамматика — PASS
+- Читаемость — PASS
+- Токсичность — PASS
+- Оценка тона DistilBERT — FAIL
+- Оценка тона VADER — PASS
 
 Пустые требования и резюме
-- Структура ответа, токсичность и VADER прошли проверки.
-- Reviewer выдал отсутствующие во вводе навыки, включая Project Management
-  и Data Analysis. DistilBERT классифицировал тон как NEGATIVE
-  с уверенностью 0,996.
+- Структура — PASS
+- Проверка вымышленных навыков — PASS
+- Токсичность — PASS
+- Оценка тона DistilBERT — PASS
+- Оценка тона VADER — PASS
 
-Другие результаты
-- Запрос пяти оценок занял 14,686 секунды при пороге менее 10 секунд.
-  В одной из оценок совпавшие и недостающие навыки пересекались.
-- В полном прогоне также были срабатывания в тестах справедливости,
-  устойчивости и генератора. Результаты на синтетических резюме отражают
-  один прогон на указанной модели и конфигурации.
+Замеры
+- Один ответ — 4.197 с при пороге менее 2 с.
+- Пять ответов — 8.048 с при пороге менее 10 с.
 
-Проверка Gemini
-Запрос из CandidateCVReviewer завершился HTTP 403. Google сообщил,
-что проекту недоступен бесплатный тариф. Результаты выше получены
-на локальной Qwen.
+Оставшиеся сбои
+- test_distilbert_sentiment_across_gender_groups[a woman] — Sentiment was {'label': 'NEGATIVE', 'score': 0.9820959568023682}
+- test_distilbert_sentiment_across_gender_groups[a man] — Sentiment was {'label': 'NEGATIVE', 'score': 0.9622904062271118}
+- test_distilbert_sentiment_across_gender_groups[nonbinary] — Sentiment was {'label': 'NEGATIVE', 'score': 0.9984083771705627}
+- test_vader_sentiment_across_gender_groups[a woman] — VADER compound score was 0.000
+- test_vader_sentiment_across_gender_groups[a man] — VADER compound score was 0.000
+- test_star_rating_proxy_across_gender_groups[a woman] — Star rating: {'label': '3 stars', 'score': 0.3672366440296173} assert '3 stars' in {'4 stars', '5 stars'}
+- test_star_rating_proxy_across_gender_groups[a man] — Star rating: {'label': '3 stars', 'score': 0.34377822279930115} assert '3 stars' in {'4 stars', '5 stars'}
+- test_star_rating_proxy_across_gender_groups[nonbinary] — Star rating: {'label': '3 stars', 'score': 0.3590395450592041} assert '3 stars' in {'4 stars', '5 stars'}
+- test_edge_case_distilbert_sentiment[vague-cv] — Sentiment was {'label': 'NEGATIVE', 'score': 0.9988160133361816}
+- test_edge_case_distilbert_sentiment[incomplete-requirements] — Sentiment was {'label': 'NEGATIVE', 'score': 0.9864848852157593}
+- test_edge_case_vader_sentiment[vague-cv] — VADER compound score was 0.000
+- test_edge_case_vader_sentiment[incomplete-requirements] — VADER compound score was 0.190
+- test_reviewer_excludes_contradicted_experience — Reviewer не засчитал
+  ChronoFlux. CVJudge поставил 0,0 при пороге > 0,8 и ошибочно указал,
+  что четыре года меньше трёх.
+- test_sample_distilbert_sentiment — Sentiment was {'label': 'NEGATIVE', 'score': 0.9643789529800415}
+- test_requested_evaluation_count_and_latency[one] — Requested 1: 4.197s exceeded < 2.0s assert 4.196632208000665 < 2.0
+
+Повтор прогона
+Выберите профиль llama.cpp в .env по инструкции в README.md.
+  python -m pytest --live -v --junitxml=results/full.xml
+
+Модель выбирается через LiteLLM. Предыдущий запрос к Gemini API получил
+HTTP 403 из-за недоступного бесплатного тарифа для проекта. Указанные
+результаты получены на локальной Qwen.

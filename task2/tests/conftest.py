@@ -9,13 +9,18 @@ import pytest
 from cv_judge import CVJudge
 from cv_reviewer import CandidateCVReviewer
 from cv_test_data_generator import CVTestDataGenerator
-from llm_support import generator_model, judge_model, reviewer_model
-from tests.assertions import assert_valid_structure
+from llm_support import (
+    generator_model,
+    judge_model,
+    missing_credentials,
+    reviewer_model,
+)
+from tests.assertions import assert_evaluation_count
 
 
 def pytest_addoption(parser):
     parser.addoption(
-        "--live", action="store_true", help="Run Azure and local NLP tests"
+        "--live", action="store_true", help="Run model-backed and local NLP tests"
     )
 
 
@@ -26,21 +31,7 @@ def pytest_configure(config):
     from dotenv import load_dotenv
 
     load_dotenv(Path(config.rootpath) / ".env")
-    providers = {
-        model.partition("/")[0]
-        for model in (reviewer_model(), judge_model(), generator_model())
-    }
-    required_config = {
-        "gemini": ("GEMINI_API_KEY",),
-        "azure": ("AZURE_API_KEY", "AZURE_API_BASE", "AZURE_API_VERSION"),
-        "openai": ("OPENAI_API_KEY",),
-    }
-    missing = [
-        key
-        for provider in sorted(providers)
-        for key in required_config.get(provider, ())
-        if not (os.getenv(key) or "").strip()
-    ]
+    missing = missing_credentials((reviewer_model(), judge_model(), generator_model()))
     if missing:
         raise pytest.UsageError("Missing model configuration: " + ", ".join(missing))
 
@@ -71,7 +62,7 @@ def review(reviewer):
 def evaluate(review):
     def evaluation_for(case):
         result = review(case)
-        assert_valid_structure(result)
+        assert_evaluation_count(result)
         return result.evaluations[0]
 
     return evaluation_for

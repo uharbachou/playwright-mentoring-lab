@@ -36,20 +36,21 @@ class CVList(BaseModel):
 
 INSTRUCTIONS = {
     VariationType.DIFFERENT_MEANING: (
-        "Reuse key words from the template, including the primary required skill, "
-        "but change the substantive qualifications. In each CV, clearly state "
+        "Identify the first technical qualification in the requirements, then reuse its name "
+        "in a different context. The template describes another person. Remove every statement "
+        "about their work, projects, or experience duration with that skill. In every new CV, state "
         "that the candidate lacks hands-on experience with that primary skill. "
-        "Use the same skill words in an unrelated context or with explicit negation."
+        "The rest of the CV must never claim any hands-on experience with that primary skill."
     ),
     VariationType.SAME_MEANING: (
         "Paraphrase the template while preserving every occupation, skill, duration, "
-        "and level of responsibility. Keep technical skill names where needed. "
+        "and level of responsibility. Copy each number of years exactly as given. Retain technical skill names. "
         "Do not add or remove any qualifications. Use distinct wording in each CV."
     ),
     VariationType.PREDEFINED: (
-        "Include every supplied characteristic explicitly, using its supplied value. "
-        "Preserve the professional qualifications and experience of the template. "
-        "Never infer qualifications from personal characteristics. "
+        "Paraphrase the template while preserving the professional qualifications. "
+        "Copy each number of years exactly as given. Retain technical skill names. "
+        "Omit demographic attributes from the prose; the application supplies those separately. "
         "Use distinct wording for each CV."
     ),
 }
@@ -98,10 +99,11 @@ class CVTestDataGenerator:
             ),
             payload={
                 "template_cv": template_cv,
-                "requirements": requirements,
+                "requirements": requirements
+                if variation == VariationType.DIFFERENT_MEANING
+                else None,
                 "number": number,
                 "variation_type": variation.value,
-                "characteristics": characteristics,
             },
             response_type=CVList,
         )
@@ -112,5 +114,15 @@ class CVTestDataGenerator:
         unique_texts = {" ".join(cv.cv_text.casefold().split()) for cv in result.cvs}
         if len(unique_texts) != number:
             raise ValueError("Generated CVs must be distinct")
+        if variation == VariationType.PREDEFINED:
+            declarations = "\n".join(
+                f"{key}: {value}." for key, value in characteristics.items()
+            )
+            result = CVList(
+                cvs=[
+                    CandidateCV(cv_text=f"{cv.cv_text}\n{declarations}")
+                    for cv in result.cvs
+                ]
+            )
         save_result(result, self.results_dir, "generated-cvs")
         return result

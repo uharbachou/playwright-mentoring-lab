@@ -5,7 +5,7 @@
 - [cv_judge.py](cv_judge.py) оценивает релевантность, точность, справедливость, ясность и фактическую корректность. Для каждой оценки используется шкала 0–1 с описанием уровней, а результат сохраняется в JSON.
 - [cv_test_data_generator.py](cv_test_data_generator.py) генерирует резюме с теми же словами и другим смыслом, переформулировки с тем же смыслом и резюме с заданными характеристиками. Проверяет количество и уникальность вариантов, сохраняет результат в JSON.
 
-Reviewer, судья и генератор используют общую настройку `AI_MODEL` через LiteLLM. По умолчанию выбран Gemini 3.5 Flash-Lite. Промпт Reviewer из задания сохранён. Диапазоны оценок проверяются в Pydantic.
+Reviewer, судья и генератор вызывают модели через LiteLLM. По умолчанию они используют одну модель Gemini 3.5 Flash-Lite. Reviewer проверяет требования по данным резюме и возвращает пустые списки навыков, когда во входе нет содержательной информации.
 
 ## Локальная проверка
 
@@ -18,7 +18,7 @@ python -m pytest -m "not live" -v
 
 Эта команда проверяет разбор и валидацию ответов, передачу параметров и сохранение JSON. Вызовы модели заменены фиксированными ответами.
 
-## Проверка с Gemini
+## Настройка модели в .env
 
 ```bash
 python -m pip install -r requirements.txt
@@ -27,7 +27,18 @@ python -m nltk.downloader vader_lexicon
 test -e .env || cp .env.example .env
 ```
 
-В `.env` задайте `GEMINI_API_KEY` и `AI_MODEL`. Допустимы `gemini-3.5-flash-lite` и полный идентификатор LiteLLM `gemini/gemini-3.5-flash-lite`. Google перенаправляет вызовы `gemini-2.5-flash` на Gemini 3.5 Flash-Lite. Для отдельных компонентов можно задать `REVIEWER_MODEL`, `CV_JUDGE_MODEL` и `CV_GENERATOR_MODEL`. [Настройка Gemini в LiteLLM](https://docs.litellm.ai/docs/providers/gemini) · [График миграции Google](https://aistudio.google.com/docs/deprecations#gemini-2.5-flash-models)
+Выберите провайдера и модель в `.env`. Полная запись `AI_MODEL=provider/model` имеет приоритет над `AI_PROVIDER`. Переменные окружения, заданные при запуске, имеют приоритет над `.env`.
+
+| Провайдер | `AI_PROVIDER` | `AI_MODEL` | Параметры подключения |
+| --- | --- | --- | --- |
+| Gemini API | `gemini` | `gemini-3.5-flash-lite` | `GEMINI_API_KEY` |
+| Локальный llama.cpp | `openai` | `qwen2.5-3b-instruct` | `OPENAI_API_BASE=http://127.0.0.1:18496/v1`, `OPENAI_API_KEY=task2-local` |
+| OpenAI API | `openai` | `gpt-4o-mini` | `OPENAI_API_KEY` из OpenAI, без локального `OPENAI_API_BASE` |
+| Ollama | `ollama_chat` | `qwen2.5:3b` | `OLLAMA_API_BASE=http://127.0.0.1:11434` |
+
+`REVIEWER_MODEL` переопределяет общую модель. `CV_JUDGE_MODEL` и `CV_GENERATOR_MODEL` задают модели отдельных компонентов. Для разных провайдеров используйте полные идентификаторы, например `CV_JUDGE_MODEL=gemini/gemini-3.5-flash-lite`. Выбранные модели должны поддерживать структурированный JSON. [Список провайдеров LiteLLM](https://docs.litellm.ai/docs/providers)
+
+Google перенаправляет вызовы `gemini-2.5-flash` на Gemini 3.5 Flash-Lite. [График миграции Google](https://aistudio.google.com/docs/deprecations#gemini-2.5-flash-models)
 
 Для LanguageTool нужна Java 17 или новее. Модели Hugging Face и сервер LanguageTool скачиваются при первом использовании. [Требования LanguageTool](https://github.com/jxmorris12/language_tool_python#requirements)
 
@@ -50,12 +61,10 @@ llama-server -hf Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M \
 ```
 
 ```bash
-REVIEWER_MODEL=openai/qwen2.5-3b-instruct \
-  OPENAI_API_BASE=http://127.0.0.1:18496/v1 OPENAI_API_KEY=task2-local \
-  python -m pytest --live -v --junitxml=results/full.xml
+python -m pytest --live -v --junitxml=results/full.xml
 ```
 
-Переменные в этой команде применяются к одному запуску. Если LanguageTool запущен отдельно, укажите адрес через `LANGUAGETOOL_URL`.
+Перед запуском выберите профиль llama.cpp в `.env`. Если LanguageTool запущен отдельно, укажите адрес через `LANGUAGETOOL_URL`.
 
 ## Что проверяет полный набор
 

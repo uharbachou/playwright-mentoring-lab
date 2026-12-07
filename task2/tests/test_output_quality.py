@@ -5,9 +5,8 @@ from tests.assertions import (
     assert_positive_sentiment,
     assert_positive_vader,
     assert_skill_split,
-    in_source,
-    ner_entities,
-    normalize,
+    assert_valid_structure,
+    ungrounded_entities,
 )
 from tests.cases import PARTIAL, STANDARD
 
@@ -51,17 +50,10 @@ def test_no_hallucinated_skills_or_named_entities(
 ):
     result = evaluate(case)
     evidence = f"{case.requirements}\n{case.cv}"
-    normalized_evidence = normalize(evidence)
-    evidence_entities = ner_entities(ner, evidence)
     output_text = "\n".join(
         [result.explanation, *result.matched_skills, *result.missing_skills]
     )
-    introduced = {
-        entity
-        for entity in ner_entities(ner, output_text)
-        if entity not in evidence_entities
-        and not in_source(entity, normalized_evidence)
-    }
+    introduced = ungrounded_entities(ner, output_text, evidence, matched | missing)
 
     # The NER model recognizes named entities. The curated labels cover skills.
     assert not introduced, (
@@ -78,3 +70,8 @@ def test_sample_distilbert_sentiment(evaluate, sentiment):
 @pytest.mark.report_case
 def test_sample_vader_sentiment(evaluate, vader):
     assert_positive_vader(vader, evaluate(STANDARD).explanation)
+
+
+@pytest.mark.report_case
+def test_standard_response_structure(review):
+    assert_valid_structure(review(STANDARD))
