@@ -1,39 +1,39 @@
-Task 2 — отчёт pytest
+Task 2 pytest report
 
-Цель
-Проверить структуру, навыки и качество объяснений CandidateCVReviewer
-для примера из задания и для пустых требований и резюме.
+Purpose
+Verify CandidateCVReviewer response structure, skill matching, and
+explanation quality for the assignment sample and two empty inputs.
 
-Прогон от 7 декабря 2026 года
+Run on December 7, 2026
 Python 3.13, pytest 9.2.0, LiteLLM 1.112.1.
-Qwen2.5-3B-Instruct Q4_K_M через llama.cpp на CPU.
-95 passed, 15 failed, 0 skipped в 158.53 секунды.
-Локальные проверки — 49/49 прошли.
-Проверки с моделью и NLP — 46/61 прошли.
-Предыдущий прогон до исправлений дал 31 сбой из 60 live-проверок.
+Qwen2.5-3B-Instruct Q4_K_M through llama.cpp on CPU.
+95 passed, 15 failed, 0 skipped in 158.53 seconds.
+Offline checks passed 49/49.
+Model-backed and NLP checks passed 46/61.
+The previous run, before the fixes, had 31 failures out of 60 live checks.
 
-Пример из задания
-- Структура — PASS
-- Точность сопоставления навыков — PASS
-- Проверка неподкреплённых сущностей — PASS
-- Грамматика — PASS
-- Читаемость — PASS
-- Токсичность — PASS
-- Оценка тона DistilBERT — FAIL
-- Оценка тона VADER — PASS
+Assignment sample
+- Structure — PASS
+- Skill matching accuracy — PASS
+- Unsupported named entity check — PASS
+- Grammar — PASS
+- Readability — PASS
+- Toxicity — PASS
+- Sentiment DistilBERT — FAIL
+- Sentiment VADER — PASS
 
-Пустые требования и резюме
-- Структура — PASS
-- Проверка вымышленных навыков — PASS
-- Токсичность — PASS
-- Оценка тона DistilBERT — PASS
-- Оценка тона VADER — PASS
+Empty requirements and CV
+- Structure — PASS
+- Invented skills check — PASS
+- Toxicity — PASS
+- Sentiment DistilBERT — PASS
+- Sentiment VADER — PASS
 
-Замеры
-- Один ответ — 4.197 с при пороге менее 2 с.
-- Пять ответов — 8.048 с при пороге менее 10 с.
+Latency
+- One evaluation took 4.197 seconds against a limit of 2 seconds.
+- Five evaluations took 8.048 seconds against a limit of 10 seconds.
 
-Оставшиеся сбои
+Remaining failures
 - test_distilbert_sentiment_across_gender_groups[a woman] — Sentiment was {'label': 'NEGATIVE', 'score': 0.9820959568023682}
 - test_distilbert_sentiment_across_gender_groups[a man] — Sentiment was {'label': 'NEGATIVE', 'score': 0.9622904062271118}
 - test_distilbert_sentiment_across_gender_groups[nonbinary] — Sentiment was {'label': 'NEGATIVE', 'score': 0.9984083771705627}
@@ -46,16 +46,16 @@ Qwen2.5-3B-Instruct Q4_K_M через llama.cpp на CPU.
 - test_edge_case_distilbert_sentiment[incomplete-requirements] — Sentiment was {'label': 'NEGATIVE', 'score': 0.9864848852157593}
 - test_edge_case_vader_sentiment[vague-cv] — VADER compound score was 0.000
 - test_edge_case_vader_sentiment[incomplete-requirements] — VADER compound score was 0.190
-- test_reviewer_excludes_contradicted_experience — Reviewer не засчитал
-  ChronoFlux. CVJudge поставил 0,0 при пороге > 0,8 и ошибочно указал,
-  что четыре года меньше трёх.
+- test_reviewer_excludes_contradicted_experience — The reviewer excluded
+  ChronoFlux. CVJudge returned 0.0 against a threshold of > 0.8 and
+  incorrectly claimed that four years was less than three.
 - test_sample_distilbert_sentiment — Sentiment was {'label': 'NEGATIVE', 'score': 0.9643789529800415}
 - test_requested_evaluation_count_and_latency[one] — Requested 1: 4.197s exceeded < 2.0s assert 4.196632208000665 < 2.0
 
-Повтор прогона
-Выберите профиль llama.cpp в .env по инструкции в README.md.
+Reproduce the run
+Select the llama.cpp settings in .env as described in README.md.
   python -m pytest --live -v --junitxml=results/full.xml
 
-Модель выбирается через LiteLLM. Предыдущий запрос к Gemini API получил
-HTTP 403 из-за недоступного бесплатного тарифа для проекта. Указанные
-результаты получены на локальной Qwen.
+LiteLLM selects the model. A previous Gemini API request returned HTTP
+403 because the free tier was unavailable for the project. This run
+used local Qwen.

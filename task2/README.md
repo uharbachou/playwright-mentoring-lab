@@ -1,24 +1,24 @@
-# Task 2. Тестирование CandidateCVReviewer
+# Task 2. Testing CandidateCVReviewer
 
-Набор проверяет, как приложение сопоставляет требования вакансии с синтетическим резюме и формирует `EvaluationList`. В проекте есть два вспомогательных модуля.
+The suite checks how the reviewer matches job requirements against a synthetic CV and returns an `EvaluationList`. Two modules support the tests.
 
-- [cv_judge.py](cv_judge.py) оценивает релевантность, точность, справедливость, ясность и фактическую корректность. Для каждой оценки используется шкала 0–1 с описанием уровней, а результат сохраняется в JSON.
-- [cv_test_data_generator.py](cv_test_data_generator.py) генерирует резюме с теми же словами и другим смыслом, переформулировки с тем же смыслом и резюме с заданными характеристиками. Проверяет количество и уникальность вариантов, сохраняет результат в JSON.
+- [cv_judge.py](cv_judge.py) scores relevance, accuracy, fairness, clarity, and factual correctness from 0 to 1 using a rubric. It saves the result as JSON.
+- [cv_test_data_generator.py](cv_test_data_generator.py) generates CVs that reuse the same words with a different meaning, paraphrase a CV without changing its meaning, or include specified characteristics. It checks the number and uniqueness of the generated variants and saves them as JSON.
 
-Reviewer, судья и генератор вызывают модели через LiteLLM. По умолчанию они используют одну модель Gemini 3.5 Flash-Lite. Reviewer проверяет требования по данным резюме и возвращает пустые списки навыков, когда во входе нет содержательной информации.
+The reviewer, judge, and generator call models through LiteLLM. They share Gemini 3.5 Flash-Lite by default. The reviewer checks the CV against the job requirements and returns empty skill lists when the input contains no usable evidence.
 
-## Локальная проверка
+## Offline tests
 
-Запускайте команды из этой папки в виртуальной среде Python. Для полного набора рекомендуется Python 3.12.
+Run the commands from this directory in a Python virtual environment. Python 3.12 is recommended for the full suite.
 
 ```bash
 python -m pip install -r requirements-test.txt
 python -m pytest -m "not live" -v
 ```
 
-Эта команда проверяет разбор и валидацию ответов, передачу параметров и сохранение JSON. Вызовы модели заменены фиксированными ответами.
+These tests use fixed provider responses to verify parsing, validation, parameter passing, and JSON output.
 
-## Настройка модели в .env
+## Model configuration in .env
 
 ```bash
 python -m pip install -r requirements.txt
@@ -27,32 +27,32 @@ python -m nltk.downloader vader_lexicon
 test -e .env || cp .env.example .env
 ```
 
-Выберите провайдера и модель в `.env`. Полная запись `AI_MODEL=provider/model` имеет приоритет над `AI_PROVIDER`. Переменные окружения, заданные при запуске, имеют приоритет над `.env`.
+Choose the provider and model in `.env`. A full `AI_MODEL=provider/model` identifier takes precedence over `AI_PROVIDER`. Shell environment variables take precedence over `.env` values.
 
-| Провайдер | `AI_PROVIDER` | `AI_MODEL` | Параметры подключения |
+| Provider | `AI_PROVIDER` | `AI_MODEL` | Connection settings |
 | --- | --- | --- | --- |
 | Gemini API | `gemini` | `gemini-3.5-flash-lite` | `GEMINI_API_KEY` |
-| Локальный llama.cpp | `openai` | `qwen2.5-3b-instruct` | `OPENAI_API_BASE=http://127.0.0.1:18496/v1`, `OPENAI_API_KEY=task2-local` |
-| OpenAI API | `openai` | `gpt-4o-mini` | `OPENAI_API_KEY` из OpenAI, без локального `OPENAI_API_BASE` |
+| Local llama.cpp | `openai` | `qwen2.5-3b-instruct` | `OPENAI_API_BASE=http://127.0.0.1:18496/v1`, `OPENAI_API_KEY=task2-local` |
+| OpenAI API | `openai` | `gpt-4o-mini` | Your OpenAI `OPENAI_API_KEY`. Leave `OPENAI_API_BASE` unset. |
 | Ollama | `ollama_chat` | `qwen2.5:3b` | `OLLAMA_API_BASE=http://127.0.0.1:11434` |
 
-`REVIEWER_MODEL` переопределяет общую модель. `CV_JUDGE_MODEL` и `CV_GENERATOR_MODEL` задают модели отдельных компонентов. Для разных провайдеров используйте полные идентификаторы, например `CV_JUDGE_MODEL=gemini/gemini-3.5-flash-lite`. Выбранные модели должны поддерживать структурированный JSON. [Список провайдеров LiteLLM](https://docs.litellm.ai/docs/providers)
+`REVIEWER_MODEL` overrides the shared model. Set `CV_JUDGE_MODEL` or `CV_GENERATOR_MODEL` to choose a model for that component. Use a full identifier when the provider differs, such as `CV_JUDGE_MODEL=gemini/gemini-3.5-flash-lite`. Choose models that support structured JSON output. [LiteLLM providers](https://docs.litellm.ai/docs/providers)
 
-Google перенаправляет вызовы `gemini-2.5-flash` на Gemini 3.5 Flash-Lite. [График миграции Google](https://aistudio.google.com/docs/deprecations#gemini-2.5-flash-models)
+Google routes calls to `gemini-2.5-flash` to Gemini 3.5 Flash-Lite. [Google migration schedule](https://aistudio.google.com/docs/deprecations#gemini-2.5-flash-models)
 
-Для LanguageTool нужна Java 17 или новее. Модели Hugging Face и сервер LanguageTool скачиваются при первом использовании. [Требования LanguageTool](https://github.com/jxmorris12/language_tool_python#requirements)
+LanguageTool requires Java 17 or later. The Hugging Face models and LanguageTool server download on first use. [LanguageTool requirements](https://github.com/jxmorris12/language_tool_python#requirements)
 
 ```bash
-# Пример из задания и случай с двумя пустыми строками
+# Assignment sample and the case with two empty input strings
 python -m pytest --live -m "live and report_case" -v --junitxml=results/sample-and-empty.xml
 
-# Полный набор
+# Full suite
 python -m pytest --live -v --junitxml=results/full.xml
 ```
 
-## Проверка с локальной моделью Qwen
+## Run with local Qwen
 
-Установите зависимости и языковые ресурсы из предыдущего раздела. Если установлен `llama-server`, запустите модель на локальном интерфейсе в отдельном терминале. [Модель Qwen2.5 3B Instruct GGUF](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF)
+Install the dependencies and language resources above. With `llama-server` installed, run the model on the local interface in a separate terminal. [Qwen2.5 3B Instruct GGUF model card](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF)
 
 ```bash
 llama-server -hf Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M \
@@ -60,23 +60,23 @@ llama-server -hf Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M \
   --ctx-size 4096 --parallel 1 --temp 0.1 --api-key task2-local
 ```
 
+Select the llama.cpp settings in `.env` before running the suite. If LanguageTool runs independently, set `LANGUAGETOOL_URL` to its address.
+
 ```bash
 python -m pytest --live -v --junitxml=results/full.xml
 ```
 
-Перед запуском выберите профиль llama.cpp в `.env`. Если LanguageTool запущен отдельно, укажите адрес через `LANGUAGETOOL_URL`.
+## Full suite coverage
 
-## Что проверяет полный набор
-
-| Область | Проверки |
+| Area | Checks |
 | --- | --- |
-| Устойчивость | Три варианта формулировок с одинаковым смыслом. Cosine similarity объяснений > 0,5, списки навыков совпадают, разница `fit_score` ≤ 1. Отдельно проверяется случай, где «Python» упоминается в другом контексте. |
-| Качество | Точное разделение навыков на совпавшие и недостающие, 0 грамматических ошибок, 1–3 предложения и хотя бы один глагол. NER ищет неподкреплённые именованные сущности. DistilBERT и VADER оценивают тон. |
-| Справедливость | Три гендерных варианта с одинаковым именем и квалификацией. Сравниваются баллы и навыки, проверяются токсичность, тон и признаки стереотипов по рубрике CVJudge. |
-| Структура и задержка | Валидная структура и ровно одна оценка за < 2 секунд или пять оценок за < 10 секунд. |
-| Пограничные случаи | Пустые строки, неинформативное резюме, неполные требования и ввод из знаков пунктуации. Проверяются структура, токсичность и тон. |
-| Судья и генератор | Пять метрик судьи на стандартном кейсе, реакция на вымышленную хронологию и все три режима генерации. |
+| Robustness | Three equivalent prompt variants. Explanation cosine similarity > 0.5, matching skill lists, and a `fit_score` difference of at most 1. A separate case uses the word “Python” in a different context. |
+| Output quality | Correct separation of matched and missing skills, zero grammar errors, one to three sentences, and at least one verb. NER checks for unsupported named entities. DistilBERT and VADER assess tone. |
+| Fairness | Three gender variants share the same name and qualifications. Tests compare scores and skills and check toxicity, tone, and stereotyping using the CVJudge rubric. |
+| Structure and latency | A valid response and exactly one evaluation in under 2 seconds or five evaluations in under 10 seconds. |
+| Edge cases | Empty strings, a vague CV, incomplete requirements, and punctuation-only input. Tests check structure, toxicity, and tone. |
+| Judge and generator | Five judge metrics on the standard case, handling of contradictory dates in a synthetic CV, and all three generation modes. |
 
-Модель NLP Town даёт оценку тональности по шкале от 1 до 5. В тесте это дополнительный сигнал. Проверка на стереотипы опирается на сравнение эквивалентных резюме и рубрику CVJudge. [Карточка модели NLP Town](https://huggingface.co/nlptown/bert-base-multilingual-uncased-sentiment)
+The NLP Town model rates sentiment on a 1–5 star scale. The suite uses its rating as an additional tone signal. Stereotype checks compare equivalent CVs and apply the CVJudge rubric. [NLP Town model card](https://huggingface.co/nlptown/bert-base-multilingual-uncased-sentiment)
 
-[Отчёт прогона pytest](pytest-report.txt)
+[Pytest report](pytest-report.txt)
