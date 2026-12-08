@@ -1,0 +1,6 @@
+user_input,faithfulness,answer_relevancy,context_recall,semantic_similarity,nv_accuracy,llm_context_precision_with_reference,factual_correctness(mode=f1),factual_correctness(mode=precision),factual_correctness(mode=recall)
+What is the purpose of the Page Object Model in this module?,0.0,0.7111934850120939,0.0,0.7088829415402494,0.25,0.9999999999,0.8,0.29,0.67
+What is the purpose of the 'Clear completed' button?,1.0,0.9999999999999996,1.0,0.9336927144448138,0.75,0.99999999995,0.89,0.8,1.0
+What is the role of the Page Object Generator class in the diagram?,0.0,0.8426103625765665,1.0,0.825965644081861,1.0,0.9999999999,0.71,0.75,0.86
+How do you set environment variables for LiteLLM when using EPAM DIAL?,0.0,0.5857019108929354,0.0,0.8262683519687303,0.5,0.0,0.0,0.0,0.0
+What are some resources for learning about prompt engineering?,0.0,0.9917323101493293,1.0,0.9158199930380212,0.5,0.0,0.0,0.0,0.0
