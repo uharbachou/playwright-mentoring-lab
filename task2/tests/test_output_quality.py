@@ -1,28 +1,28 @@
 import pytest
 
 from tests.assertions import (
-    ALL_STANDARD_SKILLS,
     assert_positive_sentiment,
     assert_positive_vader,
-    assert_skill_split,
     assert_valid_structure,
     ungrounded_entities,
 )
-from tests.cases import PARTIAL, STANDARD
+from tests.cases import STANDARD, cases_in
 
 pytestmark = pytest.mark.live
 
-QUALITY_CASES = (
+QUALITY_CASES = tuple(
     pytest.param(
-        STANDARD, ALL_STANDARD_SKILLS, set(), id="sample", marks=pytest.mark.report_case
-    ),
-    pytest.param(PARTIAL, {"python", "ai/ml"}, {"communication"}, id="partial"),
+        case,
+        id=case.id,
+        marks=pytest.mark.report_case if case == STANDARD else (),
+    )
+    for case in cases_in("quality")
 )
 
 
-@pytest.mark.parametrize(("case", "matched", "missing"), QUALITY_CASES)
-def test_skill_accuracy(evaluate, case, matched, missing):
-    assert_skill_split(evaluate(case), matched, missing)
+@pytest.mark.parametrize("case", QUALITY_CASES)
+def test_skill_accuracy(evaluate, skill_matcher, case):
+    skill_matcher.assert_split(evaluate(case), case.matched_skills, case.missing_skills)
 
 
 @pytest.mark.report_case
@@ -44,22 +44,24 @@ def test_explanation_readability(evaluate, spacy_nlp):
     assert any(token.pos_ in {"VERB", "AUX"} for token in doc), "No verb in explanation"
 
 
-@pytest.mark.parametrize(("case", "matched", "missing"), QUALITY_CASES)
-def test_no_hallucinated_skills_or_named_entities(
-    evaluate, ner, case, matched, missing
-):
+@pytest.mark.parametrize("case", QUALITY_CASES)
+def test_no_hallucinated_skills_or_named_entities(evaluate, ner, skill_matcher, case):
     result = evaluate(case)
     evidence = f"{case.requirements}\n{case.cv}"
     output_text = "\n".join(
         [result.explanation, *result.matched_skills, *result.missing_skills]
     )
-    introduced = ungrounded_entities(ner, output_text, evidence, matched | missing)
-
-    # The NER model recognizes named entities. The curated labels cover skills.
+    introduced = ungrounded_entities(
+        ner,
+        output_text,
+        evidence,
+        case.matched_skills + case.missing_skills,
+        skill_matcher,
+    )
     assert not introduced, (
         f"Named entities without source evidence: {sorted(introduced)}"
     )
-    assert_skill_split(result, matched, missing)
+    skill_matcher.assert_split(result, case.matched_skills, case.missing_skills)
 
 
 @pytest.mark.report_case

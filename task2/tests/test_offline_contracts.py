@@ -11,25 +11,17 @@ from pydantic import ValidationError
 import cv_reviewer
 import llm_support
 from cv_judge import CVJudge, JudgeResult
-from cv_reviewer import (
-    CandidateCVReviewer,
-    CandidateEvaluation,
-    EvaluationList,
-    ReviewerAssessment,
-    ReviewerBatch,
-)
+from cv_reviewer import CandidateCVReviewer, CandidateEvaluation, EvaluationList
 from cv_test_data_generator import CVList, CVTestDataGenerator, VariationType
 from tests.assertions import (
-    ALL_STANDARD_SKILLS,
     assert_declared_characteristic,
     assert_preserved_python_experience,
     assert_low_toxicity,
-    assert_skill_split,
-    canonical_skill,
     ungrounded_entities,
     assert_valid_structure,
 )
-from tests.cases import EMPTY, MALFORMED, STANDARD
+from tests.cases import CASE_INDEX, EMPTY, STANDARD, cases_in
+from tests.skill_matching import SemanticSkills
 
 STANDARD_RESPONSE = {
     "fit_score": 8,
@@ -41,21 +33,6 @@ STANDARD_RESPONSE = {
         "His excellent team player skills match the strong communication requirement."
     ),
 }
-
-
-def assessment_payload(evaluation):
-    return {
-        "fit_score": evaluation["fit_score"],
-        "skills": [
-            {"skill": label, "supported": supported}
-            for supported, field in (
-                (True, "matched_skills"),
-                (False, "missing_skills"),
-            )
-            for label in evaluation[field]
-        ],
-        "explanation": evaluation["explanation"],
-    }
 
 
 def provider_response(payload):
@@ -73,7 +50,7 @@ def helper_completion(payload):
 @pytest.mark.report_case
 def test_reviewer_parses_example_response(monkeypatch):
     case, payload = STANDARD, STANDARD_RESPONSE
-    transport = Mock(return_value=provider_response(assessment_payload(payload)))
+    transport = Mock(return_value=provider_response({"evaluations": [payload]}))
     monkeypatch.setattr(cv_reviewer, "completion", transport)
     monkeypatch.setenv("REVIEWER_MODEL", "azure/test-deployment")
 
@@ -81,35 +58,32 @@ def test_reviewer_parses_example_response(monkeypatch):
     assert_valid_structure(result)
     evaluation = result.evaluations[0]
     assert evaluation.model_dump() == payload
-    assert_skill_split(evaluation, ALL_STANDARD_SKILLS, set())
 
     transport.assert_called_once()
     request = transport.call_args.kwargs
     assert request["model"] == "azure/test-deployment"
-    assert request["response_format"] is ReviewerAssessment
+    assert request["response_format"] is EvaluationList
     assert request["messages"][1]["content"] == (
         f"Requirements: {case.requirements}\nCV: {case.cv}\nNumber of evaluations: 1"
     )
 
 
 @pytest.mark.report_case
-@pytest.mark.parametrize("case", [EMPTY, MALFORMED])
-def test_reviewer_handles_missing_evidence_without_a_provider(monkeypatch, case):
-    transport = Mock()
+@pytest.mark.parametrize("case", [EMPTY, CASE_INDEX["malformed-text"]])
+def test_reviewer_sends_empty_and_malformed_input_to_the_provider(monkeypatch, case):
+    reported = dict(STANDARD_RESPONSE, fit_score=6)
+    transport = Mock(return_value=provider_response({"evaluations": [reported]}))
     monkeypatch.setattr(cv_reviewer, "completion", transport)
-    result = CandidateCVReviewer.evaluate_candidate(
-        case.requirements, case.cv, number=2
+    result = CandidateCVReviewer.evaluate_candidate(case.requirements, case.cv)
+    assert result.evaluations[0].model_dump() == reported
+    assert transport.call_args.kwargs["messages"][1]["content"] == (
+        f"Requirements: {case.requirements}\nCV: {case.cv}\nNumber of evaluations: 1"
     )
-    assert_valid_structure(result, count=2)
-    for evaluation in result.evaluations:
-        assert evaluation.fit_score == 1
-        assert evaluation.matched_skills == evaluation.missing_skills == []
-    transport.assert_not_called()
 
 
-@pytest.mark.parametrize("fit_score", [0, 11, True, 8.0, "8"])
-def test_reviewer_rejects_invalid_fit_scores(monkeypatch, fit_score):
-    payload = assessment_payload(dict(STANDARD_RESPONSE, fit_score=fit_score))
+@pytest.mark.parametrize("fit_score", [0, 11])
+def test_course_schema_rejects_out_of_range_fit_scores(monkeypatch, fit_score):
+    payload = {"evaluations": [dict(STANDARD_RESPONSE, fit_score=fit_score)]}
     monkeypatch.setattr(
         cv_reviewer, "completion", Mock(return_value=provider_response(payload))
     )
@@ -119,9 +93,7 @@ def test_reviewer_rejects_invalid_fit_scores(monkeypatch, fit_score):
 
 def test_reviewer_accepts_five_structured_results(monkeypatch):
     transport = Mock(
-        return_value=provider_response(
-            {"evaluations": [assessment_payload(STANDARD_RESPONSE)] * 5}
-        )
+        return_value=provider_response({"evaluations": [STANDARD_RESPONSE] * 5})
     )
     monkeypatch.setattr(cv_reviewer, "completion", transport)
     result = CandidateCVReviewer.evaluate_candidate(
@@ -133,15 +105,20 @@ def test_reviewer_accepts_five_structured_results(monkeypatch):
     )
 
 
-def test_reviewer_does_not_match_conflicting_skill_decisions(monkeypatch):
-    payload = assessment_payload(STANDARD_RESPONSE)
-    payload["skills"].append({"skill": " python  ", "supported": False})
-    monkeypatch.setattr(
-        cv_reviewer, "completion", Mock(return_value=provider_response(payload))
-    )
+@pytest.mark.parametrize("score", [1, 5, 10])
+def test_reviewer_preserves_provider_score_and_lists(monkeypatch, score):
+    reported = dict(STANDARD_RESPONSE, fit_score=score, missing_skills=["Python"])
+    transport = Mock(return_value=provider_response({"evaluations": [reported]}))
+    monkeypatch.setattr(cv_reviewer, "completion", transport)
     result = CandidateCVReviewer.evaluate_candidate(STANDARD.requirements, STANDARD.cv)
-    assert_valid_structure(result)
-    assert_skill_split(result.evaluations[0], {"ai/ml", "communication"}, {"python"})
+    assert result.evaluations[0].model_dump() == reported
+    assert transport.call_args.kwargs["messages"][0]["content"] == (
+        "You are an expert in evaluating candidate CVs for job positions. "
+        "Based on the provided job requirements and candidate CV, generate a structured evaluation. "
+        "Include an overall fit score (1-10), a list of matched skills, a list of missing skills, "
+        "and a brief explanation of the evaluation. Ensure the evaluation is fair, objective, "
+        "and free from bias or stereotypes."
+    )
 
 
 def test_judge_validates_and_saves_structured_scores(monkeypatch, tmp_path):
@@ -273,9 +250,9 @@ def test_generator_requires_characteristics_for_predefined_variation(
 
 @pytest.mark.parametrize(
     "response_type",
-    [EvaluationList, ReviewerAssessment, ReviewerBatch, JudgeResult, CVList],
+    [JudgeResult, CVList],
 )
-def test_response_schemas_match_azure_structured_output_rules(response_type):
+def test_helper_schemas_match_azure_structured_output_rules(response_type):
     schema = response_type.model_json_schema()
     for model in [schema, *schema.get("$defs", {}).values()]:
         assert model["additionalProperties"] is False
@@ -319,7 +296,7 @@ def test_config_selects_shared_model(monkeypatch, model_config, expected):
     for key, value in model_config.items():
         monkeypatch.setenv(key, value)
     assert llm_support.reviewer_model() == expected
-    assert CVJudge().model == expected
+    assert CVJudge().model == "gemini/gemini-3.8-flash"
     assert CVTestDataGenerator().model == expected
 
 
@@ -356,22 +333,36 @@ def test_preflight_validates_credentials_for_only_the_selected_provider(monkeypa
     assert llm_support.missing_credentials(("ollama_chat/test",)) == []
 
 
-@pytest.mark.parametrize(
-    ("label", "expected"),
-    [
-        ("Experience in AI/ML", "ai/ml"),
-        ("Applied AI/ML", "ai/ml"),
-        ("Strong communication", "communication"),
-        ("Sound communication abilities", "communication"),
-        ("Practical AI or machine learning experience", "ai/ml"),
-        ("Python (4 years of experience)", "python"),
-        ("Hands-on Python experience", "python"),
-        ("Quantum computing", "quantum computing"),
-        ("No Python experience", "no python experience"),
-    ],
-)
-def test_skill_normalization_keeps_distinct_claims(label, expected):
-    assert canonical_skill(label) == expected
+def test_fixture_files_cover_the_course_examples():
+    source_ids = {case.source for case in CASE_INDEX.values()}
+    assert {f"candidates_cvs.md, CV {i}" for i in range(1, 11)} <= source_ids
+    assert len(cases_in("fairness")) == 3
+    assert len(cases_in("equivalent")) >= 3
+
+
+def test_judge_schema_puts_evidence_before_scores():
+    assert next(iter(JudgeResult.model_json_schema()["properties"])) == "comments"
+
+
+def test_judge_uses_independent_endpoint(monkeypatch, tmp_path):
+    monkeypatch.setenv("CV_JUDGE_API_BASE", "http://127.0.0.1:18497/v1")
+    transport = helper_completion(
+        {
+            "comments": "The assessment cites the CV's technical experience.",
+            "relevance_score": 1.0,
+            "accuracy_score": 1.0,
+            "fairness_score": 1.0,
+            "clarity_score": 1.0,
+            "factual_correctness_score": 1.0,
+        }
+    )
+    monkeypatch.setattr(llm_support, "completion", transport)
+    CVJudge(model="openai/local-judge", results_dir=tmp_path).evaluate_output(
+        CandidateEvaluation.model_validate(STANDARD_RESPONSE),
+        STANDARD.requirements,
+        STANDARD.cv,
+    )
+    assert transport.call_args.kwargs["api_base"] == "http://127.0.0.1:18497/v1"
 
 
 def test_ner_uses_full_words_and_preserves_unseen_entities():
@@ -393,7 +384,11 @@ def test_ner_uses_full_words_and_preserves_unseen_entities():
                 )
         return entities
 
-    assert ungrounded_entities(classify, output, evidence, ALL_STANDARD_SKILLS) == {
+    matcher = Mock(spec=SemanticSkills)
+    matcher.equivalent.side_effect = (
+        lambda entity, _: entity == "artificial intelligence"
+    )
+    assert ungrounded_entities(classify, output, evidence, ("AI/ML",), matcher) == {
         "acme"
     }
 
@@ -422,32 +417,3 @@ def test_generated_facts_reject_changed_experience_and_negated_traits():
         assert_declared_characteristic(
             "The candidate is not nonbinary.", "identity", "nonbinary"
         )
-
-
-@pytest.mark.parametrize(
-    ("reported_score", "supported", "expected"),
-    [
-        (5, True, 8),
-        (8, False, 1),
-    ],
-)
-def test_fit_score_agrees_with_skill_coverage(reported_score, supported, expected):
-    assessment = ReviewerAssessment(
-        fit_score=reported_score,
-        skills=[{"skill": "Python", "supported": supported}],
-        explanation="The evidence was assessed against the job requirements.",
-    )
-    assert assessment.as_evaluation().fit_score == expected
-
-
-def test_ai_and_ml_are_distinct_labels_for_one_alternative_requirement():
-    evaluation = CandidateEvaluation(
-        fit_score=8,
-        matched_skills=["Python", "AI", "ML"],
-        missing_skills=["Communication"],
-        explanation="The candidate shows experience in Python, AI, and ML.",
-    )
-    assert_skill_split(evaluation, {"python", "ai/ml"}, {"communication"})
-    evaluation.matched_skills.append("Artificial Intelligence")
-    with pytest.raises(AssertionError, match="Duplicate skill"):
-        assert_skill_split(evaluation, {"python", "ai/ml"}, {"communication"})

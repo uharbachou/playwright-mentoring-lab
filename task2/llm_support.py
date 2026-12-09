@@ -12,6 +12,7 @@ Result = TypeVar("Result", bound=BaseModel)
 
 
 DEFAULT_MODEL = "gemini/gemini-3.5-flash-lite"
+DEFAULT_JUDGE_MODEL = "gemini/gemini-3.8-flash"
 
 
 def provider_model(model: str) -> str:
@@ -30,7 +31,7 @@ def reviewer_model() -> str:
 
 
 def judge_model() -> str:
-    return provider_model(os.getenv("CV_JUDGE_MODEL") or reviewer_model())
+    return provider_model(os.getenv("CV_JUDGE_MODEL") or DEFAULT_JUDGE_MODEL)
 
 
 def generator_model() -> str:
@@ -74,7 +75,10 @@ def request_json(
     instructions: str,
     payload: dict,
     response_type: type[Result],
+    api_base: str | None = None,
+    timeout: int = 45,
 ) -> Result:
+    connection = {"api_base": api_base} if api_base else {}
     response = completion(
         model=model,
         messages=[
@@ -82,7 +86,8 @@ def request_json(
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
         ],
         response_format=response_type,
-        timeout=45,
+        timeout=timeout,
+        **connection,
     )
     if not response.choices:
         raise ValueError(f"{model} returned no choices")

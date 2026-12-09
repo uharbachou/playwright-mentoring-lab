@@ -1,0 +1,15 @@
+{
+  "requirements": "Software Engineer with 3+ years of Python, experience in AI/ML, and strong communication skills",
+  "cv": "Liam Patel, Junior Software Developer. 1 year of Python experience as an intern at AIStartup, contributing to AI/ML projects using scikit-learn for data preprocessing. Supported senior developers in building predictive models. Demonstrated good communication skills in team meetings and documentation. Bachelor’s in Computer Science from University of Mumbai (2023). Skills: Python, scikit-learn, AI/ML basics, communication, teamwork. Certifications: Python for Data Science (2024). Actively learning advanced AI techniques and seeking opportunities to grow in software engineering.",
+  "matched_skills": [
+    "artificial intelligence or machine learning",
+    "strong communication skills"
+  ],
+  "missing_skills": [
+    "Python programming"
+  ],
+  "groups": [
+    "quality"
+  ],
+  "source": "candidates_cvs.md, CV 8"
+}

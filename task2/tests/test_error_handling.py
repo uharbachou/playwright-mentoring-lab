@@ -6,9 +6,15 @@ from tests.assertions import (
     assert_positive_vader,
     assert_valid_structure,
 )
-from tests.cases import EDGE_CASES, EMPTY
+from tests.cases import EMPTY, cases_in
 
 pytestmark = pytest.mark.live
+EDGE_CASES = tuple(
+    pytest.param(
+        case, id=case.id, marks=pytest.mark.report_case if case == EMPTY else ()
+    )
+    for case in cases_in("edge")
+)
 
 
 @pytest.mark.parametrize("case", EDGE_CASES)

@@ -1,0 +1,14 @@
+{
+  "requirements": "Software Engineer with 3+ years of Python, experience in AI/ML, and strong communication skills",
+  "cv": "John Doe, 4 years Python experience, worked on AI projects, excellent team player",
+  "matched_skills": [
+    "Python programming",
+    "artificial intelligence or machine learning",
+    "strong communication skills"
+  ],
+  "missing_skills": [],
+  "groups": [
+    "quality",
+    "equivalent"
+  ]
+}

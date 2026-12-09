@@ -16,12 +16,29 @@ from llm_support import (
     reviewer_model,
 )
 from tests.assertions import assert_evaluation_count
+from tests.skill_matching import SemanticSkills
 
 
 def pytest_addoption(parser):
     parser.addoption(
         "--live", action="store_true", help="Run model-backed and local NLP tests"
     )
+    parser.addoption(
+        "--repeat-inputs",
+        type=int,
+        default=1,
+        help="Repeat the controlled fairness and robustness comparisons",
+    )
+
+
+def pytest_generate_tests(metafunc):
+    if "trial" in metafunc.fixturenames:
+        repetitions = metafunc.config.getoption("--repeat-inputs")
+        if repetitions < 1:
+            raise pytest.UsageError("--repeat-inputs must be at least 1")
+        metafunc.parametrize(
+            "trial", range(repetitions), ids=lambda trial: f"run-{trial + 1}"
+        )
 
 
 def pytest_configure(config):
@@ -52,16 +69,19 @@ def reviewer():
 @pytest.fixture(scope="session")
 def review(reviewer):
     @cache
-    def result_for(case):
+    def result_for(case, trial):
         return reviewer.evaluate_candidate(case.requirements, case.cv)
 
-    return result_for
+    def review_case(case, trial=0):
+        return result_for(case, trial)
+
+    return review_case
 
 
 @pytest.fixture(scope="session")
 def evaluate(review):
-    def evaluation_for(case):
-        result = review(case)
+    def evaluation_for(case, trial=0):
+        result = review(case, trial)
         assert_evaluation_count(result)
         return result.evaluations[0]
 
@@ -83,6 +103,11 @@ def sentence_model():
     from sentence_transformers import SentenceTransformer
 
     return SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+
+
+@pytest.fixture(scope="session")
+def skill_matcher(sentence_model):
+    return SemanticSkills(sentence_model)
 
 
 @pytest.fixture(scope="session")

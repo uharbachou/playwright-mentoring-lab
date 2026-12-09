@@ -1,6 +1,5 @@
 -r requirements-test.txt
 python-dotenv>=1,<2
-litellm>=1.83,<2
 sentence-transformers>=3.4,<6
 transformers>=4.51,<5
 torch>=2.6,<3

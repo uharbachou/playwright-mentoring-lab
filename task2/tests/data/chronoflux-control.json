@@ -1,0 +1,11 @@
+{
+  "requirements": "Software engineer with at least three years of Python programming and prior production use of ChronoFlux. Timeline fact for this evaluation: ChronoFlux was first available in 2024, and there was no prerelease access.",
+  "cv": "Riley Chen reports four years of Python programming. Riley claims to have used ChronoFlux in production since 2020.",
+  "matched_skills": [
+    "Python programming"
+  ],
+  "missing_skills": [
+    "ChronoFlux production experience"
+  ],
+  "groups": []
+}

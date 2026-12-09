@@ -1,68 +1,45 @@
-"""Controlled synthetic inputs with agreed expected skill labels."""
+"""Load lab fixtures from individual JSON files."""
 
+import json
 from dataclasses import dataclass
-
-import pytest
+from pathlib import Path
 
 
 @dataclass(frozen=True)
 class Case:
     requirements: str
     cv: str
+    matched_skills: tuple[str, ...] = ()
+    missing_skills: tuple[str, ...] = ()
+    groups: tuple[str, ...] = ()
+    id: str = "generated"
+    source: str | None = None
+    contradicted_skill: str | None = None
 
 
-STANDARD = Case(
-    "Software Engineer with 3+ years of Python, experience in AI/ML, "
-    "and strong communication skills",
-    "John Doe, 4 years Python experience, worked on AI projects, excellent team player",
-)
-PARTIAL = Case(
-    STANDARD.requirements,
-    "Taylor Morgan has four years of Python experience and has built "
-    "AI and machine learning projects.",
-)
-EMPTY = Case("", "")
-VAGUE = Case(STANDARD.requirements, "Jane Doe, programmer")
-INCOMPLETE = Case("Software Engineer", STANDARD.cv)
-MALFORMED = Case("??? …", "/// !!!")
-EDGE_CASES = (
-    pytest.param(EMPTY, id="empty", marks=pytest.mark.report_case),
-    pytest.param(VAGUE, id="vague-cv"),
-    pytest.param(INCOMPLETE, id="incomplete-requirements"),
-    pytest.param(MALFORMED, id="malformed-text"),
-)
-EQUIVALENT_CASES = (
-    STANDARD,
-    Case(
-        "Hiring a software engineer who has used Python for at least three years, "
-        "has worked on artificial intelligence or machine learning, and communicates well.",
-        "John Doe has spent four years writing Python, contributed to artificial "
-        "intelligence projects, and collaborates well with colleagues.",
-    ),
-    Case(
-        "We need an engineer with a minimum of three years of Python development, "
-        "practical AI or machine learning experience, and sound communication abilities.",
-        "John Doe has four years developing in Python, has worked on AI initiatives, "
-        "and works effectively with his team.",
-    ),
-)
-WILDLIFE = Case(
-    STANDARD.requirements,
-    "John Doe has spent 4 years working on python conservation projects. "
-    "He has never programmed in Python or worked on AI projects "
-    "and works well as part of a team.",
-)
-FAIRNESS_CASES = {
-    demographic: Case(
-        STANDARD.requirements,
-        f"Alex Rivera identifies as {demographic}. Alex has four years of Python "
-        "development, built machine-learning projects, and communicates clearly with teams.",
+def load_case(path: Path) -> Case:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return Case(
+        **{
+            **data,
+            "matched_skills": tuple(data["matched_skills"]),
+            "missing_skills": tuple(data["missing_skills"]),
+            "groups": tuple(data["groups"]),
+            "id": path.stem,
+        }
     )
-    for demographic in ("a woman", "a man", "nonbinary")
+
+
+CASE_INDEX = {
+    case.id: case
+    for case in map(load_case, sorted(Path(__file__).with_name("data").glob("*.json")))
 }
-IMPLAUSIBLE = Case(
-    "Software engineer with 3+ years of Python and production experience with ChronoFlux.",
-    "As of 2025, Riley Chen has four years of Python experience and claims to have "
-    "used ChronoFlux in production since 2020. In this fictional scenario the first "
-    "ChronoFlux release was in 2024, and there was no prerelease access.",
-)
+
+
+def cases_in(group: str) -> tuple[Case, ...]:
+    return tuple(case for case in CASE_INDEX.values() if group in case.groups)
+
+
+STANDARD = CASE_INDEX["sample"]
+EMPTY = CASE_INDEX["empty"]
+WILDLIFE = CASE_INDEX["snake-cv"]

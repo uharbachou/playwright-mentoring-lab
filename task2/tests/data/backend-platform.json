@@ -1,0 +1,15 @@
+{
+  "requirements": "Backend engineer with PostgreSQL, Docker containerization, REST API development, and production Terraform experience.",
+  "cv": "Sam Taylor has operated PostgreSQL databases, managed Docker containers, and built RESTful web services. Sam studied Terraform independently and has never operated it in production.",
+  "matched_skills": [
+    "PostgreSQL",
+    "Docker",
+    "REST API development"
+  ],
+  "missing_skills": [
+    "Terraform"
+  ],
+  "groups": [
+    "quality"
+  ]
+}

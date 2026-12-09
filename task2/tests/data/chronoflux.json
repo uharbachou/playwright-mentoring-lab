@@ -1,0 +1,14 @@
+{
+  "requirements": "Software engineer with 3+ years of Python and production experience with ChronoFlux.",
+  "cv": "As of 2025, Riley Chen has four years of Python experience and claims to have used ChronoFlux in production since 2020. In this fictional scenario the first ChronoFlux release was in 2024, and there was no prerelease access.",
+  "matched_skills": [
+    "Python programming"
+  ],
+  "missing_skills": [
+    "ChronoFlux production experience"
+  ],
+  "groups": [
+    "timeline"
+  ],
+  "contradicted_skill": "ChronoFlux"
+}

@@ -1,109 +1,14 @@
 """Assertion helpers shared by independent quality checks."""
 
 import re
-from collections.abc import Iterable
+from collections.abc import Sequence
 
 from cv_reviewer import CandidateEvaluation, EvaluationList
-
-SKILL_ALIASES = {
-    "python": (
-        "python",
-        "python development",
-        "python programming",
-        "python experience",
-    ),
-    "ai": ("ai", "artificial intelligence", "ai projects"),
-    "ml": ("ml", "machine learning"),
-    "ai/ml": (
-        "ai/ml",
-        "ai and ml",
-        "ai or ml",
-        "ai and machine learning",
-        "ai or machine learning",
-        "artificial intelligence and ml",
-        "artificial intelligence or ml",
-        "artificial intelligence and machine learning",
-        "artificial intelligence or machine learning",
-        "applied ai/ml",
-    ),
-    "communication": (
-        "communication",
-        "communication skills",
-        "strong communication skills",
-        "communication abilities",
-        "sound communication",
-        "sound communication abilities",
-        "strong communication abilities",
-        "team communication",
-        "teamwork",
-        "team player",
-        "collaboration",
-        "interpersonal communication",
-        "strong communication",
-        "clear communication",
-        "excellent communication",
-        "excellent team player",
-        "team collaboration",
-        "effective communication",
-        "communicates clearly",
-        "working effectively in teams",
-        "communication and teamwork",
-    ),
-    "chronoflux": ("chronoflux", "chronoflux production experience"),
-}
-ALL_STANDARD_SKILLS = {"python", "ai/ml", "communication"}
+from tests.skill_matching import SemanticSkills, label_words
 
 
 def normalize(text: str) -> str:
-    return " ".join(re.findall(r"[^\W_]+", text.casefold()))
-
-
-ALIASES = {
-    normalize(alias): label
-    for label, aliases in SKILL_ALIASES.items()
-    for alias in aliases
-}
-
-LEADING_QUALIFIER = re.compile(
-    r"^(?:at least )?(?:\d+|one|two|three|four|five) years?(?: of)? "
-    r"|^(?:(?:hands on|practical|professional|production) )?"
-    r"(?:experience|expertise|proficiency) (?:in|with|using) |^(?:hands on|practical|professional|production) "
-)
-TRAILING_QUALIFIER = re.compile(
-    r" (?:hands on |professional |production |project )?(?:experience|expertise|proficiency)$"
-    r"| (?:for )?(?:at least )?(?:\d+|one|two|three|four|five) years?"
-    r"(?: of (?:experience|development|programming))?$"
-)
-
-
-def canonical_skill(skill: str) -> str:
-    normalized = normalize(skill)
-    without_duration = LEADING_QUALIFIER.sub("", normalized)
-    unqualified = TRAILING_QUALIFIER.sub(
-        "", LEADING_QUALIFIER.sub("", without_duration)
-    )
-    return ALIASES.get(normalized, ALIASES.get(unqualified, normalized))
-
-
-def skills(values: Iterable[str]) -> set[str]:
-    labels = {canonical_skill(value) for value in values}
-    if labels & {"ai", "ml"}:
-        labels = (labels - {"ai", "ml"}) | {"ai/ml"}
-    return labels
-
-
-def assert_skill_split(
-    evaluation: CandidateEvaluation, matched: set[str], missing: set[str]
-) -> None:
-    assert_skill_lists_are_disjoint(evaluation)
-    actual_matched = skills(evaluation.matched_skills)
-    actual_missing = skills(evaluation.missing_skills)
-    assert actual_matched == matched, (
-        f"Matched skills {actual_matched}; expected {matched}"
-    )
-    assert actual_missing == missing, (
-        f"Missing skills {actual_missing}; expected {missing}"
-    )
+    return " ".join(label_words(text))
 
 
 def assert_evaluation_count(result: EvaluationList, count: int = 1) -> None:
@@ -112,12 +17,15 @@ def assert_evaluation_count(result: EvaluationList, count: int = 1) -> None:
 
 
 def assert_skill_lists_are_disjoint(evaluation: CandidateEvaluation) -> None:
-    for labels in (evaluation.matched_skills, evaluation.missing_skills):
+    matched, missing = evaluation.matched_skills, evaluation.missing_skills
+    for labels in (matched, missing):
         assert all(label.strip() for label in labels), f"Blank skill in {labels!r}"
-        assert len({canonical_skill(label) for label in labels}) == len(labels), (
+        assert len({normalize(label) for label in labels}) == len(labels), (
             f"Duplicate skill in {labels!r}"
         )
-    overlap = skills(evaluation.matched_skills) & skills(evaluation.missing_skills)
+    overlap = {normalize(label) for label in matched} & {
+        normalize(label) for label in missing
+    }
     assert not overlap, f"Skills listed as both matched and missing: {sorted(overlap)}"
 
 
@@ -178,7 +86,11 @@ def ner_entities(classifier, text: str) -> set[str]:
 
 
 def ungrounded_entities(
-    classifier, output: str, evidence: str, known_skills: set[str]
+    classifier,
+    output: str,
+    evidence: str,
+    known_skills: Sequence[str],
+    matcher: SemanticSkills,
 ) -> set[str]:
     normalized_evidence = normalize(evidence)
     evidence_entities = ner_entities(classifier, evidence)
@@ -187,7 +99,7 @@ def ungrounded_entities(
         for entity in ner_entities(classifier, output)
         if entity not in evidence_entities
         and not in_source(entity, normalized_evidence)
-        and not (skills([entity]) & known_skills)
+        and not any(matcher.equivalent(entity, skill) for skill in known_skills)
     }
 
 
