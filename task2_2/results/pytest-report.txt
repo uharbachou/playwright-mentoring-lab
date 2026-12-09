@@ -1,0 +1,52 @@
+SimpleMentorApplication — Ragas evaluation
+Run on 2026-12-08 (Europe/Warsaw)
+Verified Pytest outcome: 7 passed, 3 failed, 0 errors, 0 skipped.
+
+Local Qwen2.5 3B Instruct Q4_K_M served as the mentor, test-set generator, and judge via LiteLLM.
+Evaluation embeddings came from sentence-transformers/all-MiniLM-L6-v2.
+Ragas generated 5 questions from five distinct sources in the 15-document set_ai collection.
+Ragas scored the ranked source excerpts returned by the retriever.
+The final mentor responses include the app’s query-engine step.
+
+The full live run took 17m 54s. Verification took 19.1s and reran Answer Relevancy
+with JSON Schema for all five recorded mentor responses. The other eight metric
+columns came from the full run. Pytest then rechecked all nine thresholds and
+the report export. The verified table contains all 45 scores.
+
+Metric                                 Target    Median   Outcome
+Faithfulness                           > 0.60    0.0000      FAIL
+Answer Relevancy                       > 0.60    0.8426      PASS
+Context Recall                         > 0.60    1.0000      PASS
+Semantic Similarity                    > 0.70    0.8263      PASS
+Answer Accuracy                        > 0.60    0.5000      FAIL
+Context Precision                      > 0.60    1.0000      PASS
+Factual Correctness (F1)               > 0.60    0.7100      PASS
+Factual Correctness (precision)        > 0.60    0.2900      FAIL
+Factual Correctness (recall)           > 0.60    0.6700      PASS
+
+Pytest cases
+FAIL     test_faithfulness
+PASS     test_answer_relevancy
+PASS     test_context_recall
+PASS     test_semantic_similarity
+FAIL     test_answer_accuracy
+PASS     test_context_precision
+PASS     test_factual_correctness[f1]
+FAIL     test_factual_correctness[precision]
+PASS     test_factual_correctness[recall]
+PASS     test_full_evaluation
+
+Evaluated questions
+1. What is the purpose of the Page Object Model in this module?
+2. What is the purpose of the 'Clear completed' button?
+3. What is the role of the Page Object Generator class in the diagram?
+4. How do you set environment variables for LiteLLM when using EPAM DIAL?
+5. What are some resources for learning about prompt engineering?
+
+Findings
+- The response to question 5 includes a book and other resources absent from the course list.
+  Ragas assigned both Faithfulness and Factual Correctness precision a score of zero for that answer.
+- Question 4 ranked the DIAL configuration document first. Its 500-character excerpt ended
+  before the environment variables, and Context Recall was zero for that question.
+
+See metric-scores.csv for every per-question score.
