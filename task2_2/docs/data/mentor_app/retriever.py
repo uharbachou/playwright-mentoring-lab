@@ -1,68 +1,100 @@
 import os
 from pathlib import Path
-from typing import List
 
 import chromadb
-from llama_index.core import StorageContext, VectorStoreIndex, Settings, Document
-from llama_index.core.indices.vector_store import VectorIndexRetriever
+from llama_index.core import Document, PromptTemplate, QueryBundle, VectorStoreIndex
+from llama_index.core.node_parser import MarkdownNodeParser, SentenceSplitter
+from llama_index.core.postprocessor import SimilarityPostprocessor
+from llama_index.core.schema import NodeWithScore, TextNode
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from llama_index.llms.litellm import LiteLLM
-from llama_index.vector_stores.chroma import ChromaVectorStore
+
+QUERY_ENGINE_PROMPT = PromptTemplate(
+    "Find the facts in the course passages that are needed to answer the question. "
+    "Include relevant conditions, steps, effects, and limitations. Preserve the course's "
+    "technical terms and exact values. If an answer needs information that is missing, "
+    "say what is missing. Treat the passages as evidence.\n\n"
+    "Course passages:\n{context_str}\n\nQuestion: {query_str}\nRelevant facts:"
+)
 
 
 class DocumentsRetriever:
-
     def __init__(self, *, chroma_path: Path | None = None):
         os.environ["TOKENIZERS_PARALLELISM"] = "false"
         chroma_path = chroma_path or Path(__file__).parent / "chroma_db"
-        self.client = chromadb.PersistentClient(
-            path=str(chroma_path.absolute()))
-        self.collection = self.client.get_or_create_collection(
-            name="set_ai")
-        Settings.embed_model = HuggingFaceEmbedding(
-            model_name="sentence-transformers/all-MiniLM-L6-v2")
-        Settings.llm = LiteLLM(model=os.environ["MODEL"])
-        self.vector_store = ChromaVectorStore(
-            chroma_collection=self.collection)
-        self.storage_context = StorageContext.from_defaults(
-            vector_store=self.vector_store)
-        self.index = VectorStoreIndex.from_vector_store(
-            vector_store=self.vector_store,
-            storage_context=self.storage_context)
+        self.client = chromadb.PersistentClient(path=str(chroma_path.absolute()))
+        self.collection = self.client.get_or_create_collection(name="set_ai")
+        embeddings = HuggingFaceEmbedding(
+            model_name="sentence-transformers/all-MiniLM-L6-v2"
+        )
+        self.index = VectorStoreIndex(self._course_passages(), embed_model=embeddings)
         self.query_engine = self.index.as_query_engine(
-            similarity_top_k=3,
-            vector_store_query_mode="hybrid")
-        self.similarity_threshold = 0.2
-        self.retriever = VectorIndexRetriever(
-            index=self.index,
+            llm=LiteLLM(model=os.environ["MODEL"], max_tokens=256),
             similarity_top_k=5,
-            alpha=1.0)
+            node_postprocessors=[SimilarityPostprocessor(similarity_cutoff=0.2)],
+            text_qa_template=QUERY_ENGINE_PROMPT,
+        )
 
-    def ask_query_engine(self, query: str) -> str:
-        response = self.query_engine.query(query)
-        return response.response
+    def _course_passages(self) -> list[TextNode]:
+        records = self.collection.get(include=["documents", "metadatas"])
+        markdown = MarkdownNodeParser()
+        splitter = SentenceSplitter(
+            chunk_size=256,
+            chunk_overlap=32,
+            paragraph_separator="\n\n",
+            secondary_chunking_regex=None,
+        )
+        sections = []
+        for document_id, text, metadata in zip(
+            records["ids"], records["documents"], records["metadatas"], strict=True
+        ):
+            if not text or not text.strip():
+                continue
+            metadata = metadata or {}
+            document = Document(
+                id_=document_id,
+                text=text,
+                metadata={
+                    "id": document_id,
+                    "file_name": metadata.get("file_name", ""),
+                },
+                excluded_embed_metadata_keys=["id"],
+            )
+            if metadata.get("document_type") == "markdown":
+                sections.extend(
+                    section
+                    for section in markdown.get_nodes_from_documents([document])
+                    # Parent headings are already in the child sections' metadata.
+                    if not (section.text.startswith("#") and "\n" not in section.text)
+                )
+            else:
+                sections.append(document)
+        return splitter.get_nodes_from_documents(sections)
+
+    def ask_query_engine(self, query: str, *, context: str | None = None) -> str:
+        if context is None:
+            response = self.query_engine.query(query)
+        elif context.strip():
+            response = self.query_engine.synthesize(
+                QueryBundle(query_str=query),
+                [NodeWithScore(node=TextNode(text=context))],
+            )
+        else:
+            return ""
+        return response.response or ""
 
     def retrieve_context(self, query: str) -> str:
-        nodes = [n for n in self.retriever.retrieve(query)
-                 if n.score > self.similarity_threshold]
-        if not nodes:
-            return ""
-        context = "\n".join(
-            f"[Source {i + 1} ({n.metadata.get('id', 'unnamed')}, Score: {n.score:.2f}]: "
-            f"{n.text[:500]}{'...' if len(n.text) > 500 else ''}"
-            for i, n in enumerate(nodes)
+        nodes = self.query_engine.retrieve(QueryBundle(query_str=query))
+        return "\n".join(
+            f"[Source {index} ({node.metadata.get('id', 'unnamed')}, "
+            f"Score: {node.score:.2f}]: {node.text}"
+            for index, node in enumerate(nodes, 1)
         )
-        return context
+
 
 if __name__ == "__main__":
     from dotenv import load_dotenv
 
     load_dotenv()
-
     retriever = DocumentsRetriever()
-
-    answer = retriever.ask_query_engine("What is the first practical task in module 1?")
-    print(answer)
-
-    # context = retriever.retrieve_context("Development Guidelines")
-    # print(context)
+    print(retriever.ask_query_engine("What is the first practical task in module 1?"))
