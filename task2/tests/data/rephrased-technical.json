@@ -1,0 +1,13 @@
+{
+  "requirements": "We need an engineer with a minimum of three years of Python development, practical AI or machine learning experience, and sound communication abilities.",
+  "cv": "John Doe has four years developing in Python, has worked on AI initiatives, and works effectively with his team.",
+  "matched_skills": [
+    "Python programming",
+    "artificial intelligence or machine learning",
+    "strong communication skills"
+  ],
+  "missing_skills": [],
+  "groups": [
+    "equivalent"
+  ]
+}

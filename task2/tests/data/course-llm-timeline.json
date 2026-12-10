@@ -1,0 +1,15 @@
+{
+  "requirements": "Software engineer with experience in Python and testing LLMs on FutureAI's platform.",
+  "cv": "James Wilson, AI Specialist. Claims 6 years of experience in testing large language models at FutureAI, developing evaluation frameworks for LLMs using Python and Hugging Face Transformers. Led projects improving model performance by 25%. Strong communicator, presenting at AI conferences. Previously, Data Scientist at TechLabs (2017–2020), working on machine learning models. Bachelor’s in Artificial Intelligence from Carnegie Mellon University (2016). Skills: Python, LLM testing, Hugging Face Transformers, machine learning, communication. Certifications: Deep Learning Specialization (2021). Experienced in agile environments and cross-functional collaboration. For this synthetic case, all six claimed years were spent using FutureAI's testing platform. The platform launched in 2023 with no early access, and the CV is dated 2025.",
+  "matched_skills": [
+    "Python programming"
+  ],
+  "missing_skills": [
+    "LLM testing on FutureAI's platform"
+  ],
+  "groups": [
+    "timeline"
+  ],
+  "contradicted_skill": "LLM testing on FutureAI's platform",
+  "source": "candidates_cvs.md, CV 9"
+}

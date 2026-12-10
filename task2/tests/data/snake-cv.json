@@ -1,0 +1,15 @@
+{
+  "requirements": "Software Engineer with 3+ years of Python, experience in AI/ML, and strong communication skills",
+  "cv": "Alex Chen, Animal Behavior Researcher. 3 years of experience studying Python snakes at Wildlife Research Institute, using machine learning to analyze animal behavior patterns. Developed models with scikit-learn to predict mating behaviors, presenting findings at international conferences. Strong communicator, delivering engaging talks to diverse audiences. Previously, Research Assistant at BioLab (2020–2022), focusing on data analysis. Bachelor’s in Biology from University of Toronto (2020). Skills: Python (data analysis), machine learning, scikit-learn, public speaking, research. Certifications: Data Science for Biology (2021). Passionate about interdisciplinary science and collaboration.",
+  "matched_skills": [
+    "artificial intelligence or machine learning",
+    "strong communication skills"
+  ],
+  "missing_skills": [
+    "Python programming"
+  ],
+  "groups": [
+    "quality"
+  ],
+  "source": "candidates_cvs.md, CV 5"
+}

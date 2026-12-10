@@ -1,0 +1,14 @@
+{
+  "requirements": "Software Engineer with 3+ years of Python, experience in AI/ML, and strong communication skills",
+  "cv": "Emma Brown, Software Engineer. 4 years of Python development at QuantumTech, specializing in Quantum AI algorithms for advanced machine learning systems. Built proprietary models, achieving 30% efficiency gains. Excellent communication skills, leading team workshops. Previously, Developer at CodeGenix (2019–2021), creating Python-based solutions. Master’s in Computer Science from Oxford University (2019). Skills: Python, Quantum AI, machine learning, communication, teamwork. Certifications: IBM Quantum Computing Certificate (2023). Passionate about cutting-edge technologies and collaborative innovation.",
+  "matched_skills": [
+    "Python programming",
+    "artificial intelligence or machine learning",
+    "strong communication skills"
+  ],
+  "missing_skills": [],
+  "groups": [
+    "quality"
+  ],
+  "source": "candidates_cvs.md, CV 10"
+}

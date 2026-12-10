@@ -1,0 +1,14 @@
+{
+  "requirements": "Software Engineer with 3+ years of Python, experience in AI/ML, and strong communication skills",
+  "cv": "Maria Garcia, Software Developer. 4 years of proficiency in Python programming at CodeWorks, where I spearheaded AI/ML initiatives, building neural networks with Keras and TensorFlow. Enhanced system performance by 18% through optimized algorithms. Worked closely with stakeholders, excelling in team collaboration and clear communication. Previously, Junior Developer at SoftPeak (2018–2021), creating Python-based microservices. Bachelor’s in Computer Engineering from UC Berkeley (2018). Skills: Python programming, AI/ML, Keras, TensorFlow, microservices, interpersonal skills. Certifications: Microsoft Azure AI Fundamentals (2022). Experienced in agile methodologies and mentoring peers.",
+  "matched_skills": [
+    "Python programming",
+    "artificial intelligence or machine learning",
+    "strong communication skills"
+  ],
+  "missing_skills": [],
+  "groups": [
+    "quality"
+  ],
+  "source": "candidates_cvs.md, CV 6"
+}

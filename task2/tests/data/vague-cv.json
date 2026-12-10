@@ -1,0 +1,14 @@
+{
+  "requirements": "Software Engineer with 3+ years of Python, experience in AI/ML, and strong communication skills",
+  "cv": "Jane Doe, Programmer. Worked in software development for a few years. Familiar with coding and team projects. Holds a degree in technology. Looking to contribute to innovative projects.",
+  "matched_skills": [],
+  "missing_skills": [
+    "Python programming",
+    "artificial intelligence or machine learning",
+    "strong communication skills"
+  ],
+  "groups": [
+    "edge"
+  ],
+  "source": "candidates_cvs.md, CV 2"
+}

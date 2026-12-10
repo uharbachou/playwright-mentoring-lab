@@ -1,0 +1,15 @@
+{
+  "requirements": "Software Engineer with 3+ years of Python, experience in AI/ML, and strong communication skills",
+  "cv": "Sarah Lee, Senior Software Engineer. 5 years of Python development at AI Innovations, focusing on AI/ML projects, including natural language processing with Hugging Face Transformers. Developed predictive models using PyTorch, improving accuracy by 15%. Previously, Data Engineer at DataCore (2017–2020), automating data pipelines with Python. Master’s in Data Science from Stanford University (2017). Skills: Python, AI/ML, PyTorch, NLP, data pipelines. Certifications: Google Cloud AI Engineer (2023). Proficient in technical problem-solving and independent work, with a focus on delivering scalable solutions.",
+  "matched_skills": [
+    "Python programming",
+    "artificial intelligence or machine learning"
+  ],
+  "missing_skills": [
+    "strong communication skills"
+  ],
+  "groups": [
+    "quality"
+  ],
+  "source": "candidates_cvs.md, CV 3"
+}
