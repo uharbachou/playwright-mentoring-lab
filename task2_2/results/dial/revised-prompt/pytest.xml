@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="2" skipped="0" tests="10" time="354.554" timestamp="2026-12-17T22:55:48.959229+01:00">
+    <testcase classname="tests.test_mentor_ragas" name="test_faithfulness" time="353.878" />
+    <testcase classname="tests.test_mentor_ragas" name="test_answer_relevancy" time="0.001" />
+    <testcase classname="tests.test_mentor_ragas" name="test_context_recall" time="0.002" />
+    <testcase classname="tests.test_mentor_ragas" name="test_semantic_similarity" time="0.001" />
+    <testcase classname="tests.test_mentor_ragas" name="test_answer_accuracy" time="0.001" />
+    <testcase classname="tests.test_mentor_ragas" name="test_context_precision" time="0.001" />
+    <testcase classname="tests.test_mentor_ragas" name="test_factual_correctness[f1]" time="0.003">
+      <failure message="AssertionError: factual_correctness(mode=f1) median 0.5500 must exceed 0.6. Scores: [np.float64(0.5), np.float64(0.92), np.float64(0.42), np.float64(0.6), np.float64(0.55)]&#10;assert np.float64(0.55) &gt; 0.6">tests/test_mentor_ragas.py:85: in test_factual_correctness
+    assert_median(evaluation_results, FactualCorrectness(mode=mode), 0.6)
+tests/test_mentor_ragas.py:54: in assert_median
+    assert actual &gt; threshold, (
+E   AssertionError: factual_correctness(mode=f1) median 0.5500 must exceed 0.6. Scores: [np.float64(0.5), np.float64(0.92), np.float64(0.42), np.float64(0.6), np.float64(0.55)]
+E   assert np.float64(0.55) &gt; 0.6</failure>
+    </testcase>
+    <testcase classname="tests.test_mentor_ragas" name="test_factual_correctness[precision]" time="0.001">
+      <failure message="AssertionError: factual_correctness(mode=precision) median 0.4300 must exceed 0.6. Scores: [np.float64(0.29), np.float64(0.86), np.float64(0.29), np.float64(0.43), np.float64(0.43)]&#10;assert np.float64(0.43) &gt; 0.6">tests/test_mentor_ragas.py:85: in test_factual_correctness
+    assert_median(evaluation_results, FactualCorrectness(mode=mode), 0.6)
+tests/test_mentor_ragas.py:54: in assert_median
+    assert actual &gt; threshold, (
+E   AssertionError: factual_correctness(mode=precision) median 0.4300 must exceed 0.6. Scores: [np.float64(0.29), np.float64(0.86), np.float64(0.29), np.float64(0.43), np.float64(0.43)]
+E   assert np.float64(0.43) &gt; 0.6</failure>
+    </testcase>
+    <testcase classname="tests.test_mentor_ragas" name="test_factual_correctness[recall]" time="0.001" />
+    <testcase classname="tests.test_mentor_ragas" name="test_full_evaluation" time="0.036" />
+  </testsuite>
+</testsuites>

@@ -64,4 +64,4 @@ The suite also checks Context Precision and Factual Correctness in F1, precision
 
 The final run reuses the five cached questions and references. The CSV pairs each baseline score with the final score and includes the mentor's final answer. The evaluation datasets record the mentor's answers, retrieved excerpts, and reference material for each run. [Pytest report](results/pytest-report.txt) · [Per-question comparison](results/metric-scores.csv) · [Final evaluation dataset](results/evaluation-dataset.json) · [Baseline evaluation dataset](results/baseline-evaluation-dataset.json)
 
-The EPAM DIAL run uses GPT-4.1 mini for the mentor and judge. Its report compares medians against the final local Qwen run. [DIAL report and artifacts](results/dial/report.md)
+The EPAM DIAL run uses GPT-4.1 mini for the mentor and judge. Its report compares medians against the final local Qwen run. [Initial DIAL report and artifacts](results/dial/report.md) · [DIAL results after the mentor prompt revision](results/dial/revised-prompt/report.md)
