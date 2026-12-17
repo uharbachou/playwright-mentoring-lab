@@ -11,7 +11,7 @@ This lab uses Pytest and Ragas to measure retrieval and answer quality against t
 | [`data/test_suite_dataset.json`](data/test_suite_dataset.json) | Five Ragas-generated questions with reference answers and their source evidence. |
 | [`tests/conftest.py`](tests/conftest.py) | `DocumentsDb`, mentor, LiteLLM, MiniLM, and `EvaluationDataset` fixtures. |
 | [`tests/test_mentor_ragas.py`](tests/test_mentor_ragas.py) | Metric assertions and the full evaluation export. |
-| [`results/`](results/) | Report and per-question metric scores from the verified local run. |
+| [`results/`](results/) | Pytest report, baseline and final scores, and the inputs and responses from both evaluations. |
 | [`.env.example`](.env.example) | Local model settings for `llama-server`. |
 
 ## Run locally
@@ -62,4 +62,4 @@ The suite also checks Context Precision and Factual Correctness in F1, precision
 
 `EVALUATOR_MODEL` can select a separate LiteLLM model for judging and test-set generation. Use `RAGAS_JSON_SCHEMA=1` with endpoints that support OpenAI-compatible JSON Schema for the Answer Relevancy judge. `RAGAS_MAX_WORKERS` defaults to `1` for the single-slot local server.
 
-The verified run had 7 passing tests and 3 threshold failures. The report explains the live run and the follow-up verification. [Pytest report](results/pytest-report.txt) · [Per-question metrics](results/metric-scores.csv)
+The final run reuses the five cached questions and references. The CSV pairs each baseline score with the final score and includes the mentor's final answer. The evaluation datasets record the mentor's answers, retrieved excerpts, and reference material for each run. [Pytest report](results/pytest-report.txt) · [Per-question comparison](results/metric-scores.csv) · [Final evaluation dataset](results/evaluation-dataset.json) · [Baseline evaluation dataset](results/baseline-evaluation-dataset.json)

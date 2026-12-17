@@ -1,5 +1,4 @@
 import os
-import re
 
 from llama_index.core.llms import ChatMessage, MessageRole
 from llama_index.llms.litellm import LiteLLM
@@ -17,50 +16,6 @@ MENTOR_INSTRUCTIONS = (
     "guiding question instead of providing a finished solution. Introduce yourself "
     "briefly when greeting a student."
 )
-
-
-SOURCE_HEADER = re.compile(r"^\[Source \d+ \([^\n]*?, Score: [^\n]*?\]: ", re.MULTILINE)
-REQUIREMENT_HEADING = re.compile(
-    r"^#+\s+Requirement\s*\d+\s*:\s*(.+)$", re.IGNORECASE | re.MULTILINE
-)
-DESCRIPTIVE_QUESTION = re.compile(
-    r"^\s*(?:what|when|how does|how do (?:users|students))\b", re.IGNORECASE
-)
-
-
-def _subject_words(text: str) -> str:
-    words = re.findall(r"\w+", text.casefold())
-    return f" {' '.join(word for word in words if word not in {'a', 'an', 'the'})} "
-
-
-def _documented_criteria(question: str, context: str) -> str:
-    if not DESCRIPTIVE_QUESTION.match(question):
-        return ""
-
-    # Only use a requirement if the best-ranked passage names the feature asked about.
-    source = next(
-        (
-            part.strip()
-            for part in SOURCE_HEADER.split(context, maxsplit=2)
-            if part.strip()
-        ),
-        "",
-    )
-    heading, marker, criteria = source.partition("\nAcceptance Criteria:")
-    requirement = REQUIREMENT_HEADING.search(heading)
-    if not marker or requirement is None or not criteria.strip():
-        return ""
-
-    first_criterion = criteria.strip().splitlines()[0]
-    labels = re.findall(r'[“"]([^”"]+)[”"]', first_criterion)
-    subjects = [requirement.group(1), *labels]
-    if not any(
-        _subject_words(subject) in _subject_words(question) for subject in subjects
-    ):
-        return ""
-
-    # The source records the conditions and effects together. Preserve its wording.
-    return re.split(r"^#+\s", criteria, maxsplit=1, flags=re.MULTILINE)[0].strip()
 
 
 class SimpleMentorApplication:
@@ -93,12 +48,7 @@ class SimpleMentorApplication:
                 ),
             ]
         )
-        draft = response.message.content or ""
-        criteria = _documented_criteria(question, context)
-        if criteria:
-            evidence = f"Course acceptance criteria:\n\n{criteria}"
-            return f"{draft}\n\n{evidence}".strip()
-        return draft
+        return response.message.content or ""
 
 
 if __name__ == "__main__":
