@@ -1,0 +1,62 @@
+user_input,response,faithfulness_baseline,faithfulness_final,answer_relevancy_baseline,answer_relevancy_final,context_recall_baseline,context_recall_final,semantic_similarity_baseline,semantic_similarity_final,nv_accuracy_baseline,nv_accuracy_final,llm_context_precision_with_reference_baseline,llm_context_precision_with_reference_final,factual_correctness(mode=f1)_baseline,factual_correctness(mode=f1)_final,factual_correctness(mode=precision)_baseline,factual_correctness(mode=precision)_final,factual_correctness(mode=recall)_baseline,factual_correctness(mode=recall)_final
+What is the purpose of the Page Object Model in this module?,"Hello! I'm your AI mentor for the course AI Applications Development and Testing for Software Engineers in Test. Let's dive into the purpose of the Page Object Model (POM) in this module.
+
+From the passages, we know that the Page Object Model is a design pattern used in test automation. However, the specific details about its purpose in this module are not provided. To answer this question accurately, we would need more information about how the POM is utilized within the context of the module.
+
+For now, let's focus on the class diagram and the class relationships described in Source 1. The PageObjectGenerator class is responsible for generating PageObject instances, which are a part of the POM. The PageObject class represents a specific page object, and the PageObjectGenerator class has a method called `generate_page_object` that creates an instance of the PageObject class.
+
+If you have any more details or need to implement the `generate_page_object` function, we can discuss that further. For now, the purpose of the POM in this module is to encapsulate the interactions with a web page, making test code more readable and maintainable.",0.0,0.5,0.7111934850120939,0.0,0.0,1.0,0.7088829415402494,0.7613406003925696,0.25,0.25,0.9999999999,0.4166666666458333,0.8,0.67,0.29,0.29,0.67,0.25
+What is the purpose of the 'Clear completed' button?,"Based on the information provided in Requirement 5 from the course passages, the purpose of the 'Clear completed' button is to remove all completed tasks from the list while keeping the count of active tasks unchanged. This ensures that the user can easily clean up their list by removing tasks they have already completed.",1.0,1.0,0.9999999999999996,0.8389356461894563,1.0,1.0,0.9336927144448138,0.8273889374681322,0.75,0.75,0.99999999995,0.9999999999,0.89,0.57,0.8,0.67,1.0,0.5
+What is the role of the Page Object Generator class in the diagram?,"Hello! I'm here to help you understand the role of the Page Object Generator class based on the information provided in the course passages. Let's break down the key points:
+
+- **Purpose**: The Page Object Generator class is responsible for generating Page Object instances. This suggests that it acts as a factory or builder for Page Object classes.
+- **Properties**: It has a property `model: str` which indicates that it holds a string model or configuration.
+- **Methods**: It has a method `generate_page_object(str, str): PageObject` which produces an instance of the PageObject class. This implies that it takes two string parameters and returns a PageObject instance.
+- **Relations**: It has a relation with the PageObject class, indicating that it is responsible for creating instances of PageObject.
+
+These facts provide a clear understanding of the role and functionality of the Page Object Generator class within the context of the class diagram. If you have any more questions or need further clarification, feel free to ask!",0.0,0.5,0.8426103625765665,0.794919057842134,1.0,1.0,0.825965644081861,0.7703781511019423,1.0,0.0,0.9999999999,0.8666666666377778,0.71,0.57,0.75,0.5,0.86,0.67
+How do you set environment variables for LiteLLM when using EPAM DIAL?,"To set environment variables for LiteLLM when using EPAM DIAL, you need to define the following variables:
+
+- `MODEL`: The model name, which should be set to `azure/{your model here}` (e.g., `gpt-4o`).
+- `AZURE_API_VERSION`: The API version, which is set to `2023-12-01-preview`.
+- `AZURE_API_BASE`: The API base URL, which is set to `https://ai-proxy.lab.epam.com`.
+- `AZURE_API_KEY`: The secret API token.
+
+Here is the code example provided in the passages:
+
+```python
+import os
+from litellm import completion
+
+response = completion(
+            model=os.environ['MODEL'],
+            api_base=os.environ['AZURE_API_BASE'],
+            api_version=os.environ['AZURE_API_VERSION'],
+            api_key=os.environ['AZURE_API_KEY'],
+            messages=[{'role': 'system',
+                       'content': 'You are an expert in test design techniques'},
+                      {'role': 'user',
+                       'content': ""List test design techniques""}]
+        )
+```
+
+Make sure to replace `{your model here}` with the actual model name you want to use. Also, ensure you have the correct API token and that you are connected via EPAM VPN to access EPAM DIAL.",0.0,,0.5857019108929354,0.9780200110395217,0.0,0.5,0.8262683519687303,0.8384552302603374,0.5,0.25,0.0,0.9999999999666667,0.0,1.0,0.0,,0.0,
+What are some resources for learning about prompt engineering?,"Based on the course passages, here are some resources for learning about prompt engineering:
+
+1. **Articles:**
+   - ""Best practices for prompt engineering with the OpenAI API"" (Source 2, Score: 0.45)
+   - ""Prompt engineering techniques"" (Source 2, Score: 0.45)
+   - ""Structured model outputs"" (Source 2, Score: 0.45)
+   - ""The Ultimate Guide to Prompt Engineering in 2025: Mastering LLM Interactions"" (Source 2, Score: 0.45)
+
+2. **Tutorials:**
+   - ""Prompt Engineering Tutorial"" (Source 4, Score: 0.34)
+   - ""Prompt Engineering Guide"" (Source 4, Score: 0.34)
+   - ""Getting Started With OpenAI Structured Outputs"" (Source 4, Score: 0.34)
+   - ""Generating Code"" (Source 4, Score: 0.34)
+   - ""Using Pydantic Models for Structured Output"" (Source 4, Score: 0.34)
+
+3. **Courses:**
+   - ""Prompt Engineering Fundamentals"" (Source 1, Score: 0.65)
+
+These resources cover a range of topics from best practices to tutorials and courses, providing a comprehensive learning experience.",0.0,0.0,0.9917323101493293,0.9913877693141505,1.0,1.0,0.9158199930380212,0.8400765682897032,0.5,0.25,0.0,0.49999999995,0.0,0.83,0.0,0.69,0.0,0.92

@@ -1,0 +1,62 @@
+SimpleMentorApplication — Ragas evaluation
+Full live run on 2026-12-17 (Europe/Warsaw)
+Pytest outcome — 6 passed, 4 failed, 0 errors, 0 skipped in 1096.69s.
+
+Code — 1307565 with the acceptance-criteria post-processing removed.
+simple_mentor.py Git blob — 454e828d62d49b760b4bfe89a460e81e32a006a4
+Baseline — the verified run published in 84c6748, with 7 passed and 3 failed.
+The baseline rechecked Answer Relevancy on the answers captured during its live run.
+Both runs used Qwen2.5 3B Instruct Q4_K_M via LiteLLM for the mentor and Ragas judge.
+The evaluator embeddings were sentence-transformers/all-MiniLM-L6-v2.
+The final run used the same five cached questions and references and generated fresh answers.
+Ragas evaluated all nine metrics in the same Pytest session as the median assertions and export.
+
+Metric                                 Target  Baseline     Final  Outcome
+Faithfulness                           > 0.60    0.0000         —     FAIL
+Answer Relevancy                       > 0.60    0.8426    0.8389     PASS
+Context Recall                         > 0.60    1.0000    1.0000     PASS
+Semantic Similarity                    > 0.70    0.8263    0.8274     PASS
+Answer Accuracy                        > 0.60    0.5000    0.2500     FAIL
+Context Precision                      > 0.60    1.0000    0.8667     PASS
+Factual Correctness (F1)               > 0.60    0.7100    0.6700     PASS
+Factual Correctness (precision)        > 0.60    0.2900         —     FAIL
+Factual Correctness (recall)           > 0.60    0.6700         —     FAIL
+
+Pytest cases
+FAIL     test_faithfulness
+         AssertionError: faithfulness did not score samples [4]. Scores: [0.5, 1.0, 0.5, nan, 0.0]
+PASS     test_answer_relevancy
+PASS     test_context_recall
+PASS     test_semantic_similarity
+FAIL     test_answer_accuracy
+         AssertionError: nv_accuracy median 0.2500 must exceed 0.6. Scores: [0.25, 0.75, 0.0, 0.25, 0.25]
+PASS     test_context_precision
+PASS     test_factual_correctness[f1]
+FAIL     test_factual_correctness[precision]
+         AssertionError: factual_correctness(mode=precision) did not score samples [4]. Scores: [np.float64(0.29), np.float64(0.67), np.float64(0.5), nan, np.float64(0.69)]
+FAIL     test_factual_correctness[recall]
+         AssertionError: factual_correctness(mode=recall) did not score samples [4]. Scores: [np.float64(0.25), np.float64(0.5), np.float64(0.67), nan, np.float64(0.92)]
+PASS     test_full_evaluation
+
+Evaluated questions
+1. What is the purpose of the Page Object Model in this module?
+2. What is the purpose of the 'Clear completed' button?
+3. What is the role of the Page Object Generator class in the diagram?
+4. How do you set environment variables for LiteLLM when using EPAM DIAL?
+5. What are some resources for learning about prompt engineering?
+
+metric-scores.csv pairs the baseline and final scores for every metric and includes the final answers.
+evaluation-dataset.json contains the final answers, retrieved excerpts, and reference material.
+baseline-evaluation-dataset.json contains the corresponding evidence for the baseline scores.
+A blank final score means Ragas could not score that sample.
+
+Findings
+On question 2 (Clear completed), both runs scored 1.00 for Faithfulness and 0.75
+for Answer Accuracy. The final mentor answer states the effect on completed and
+active tasks in its own words.
+On question 4 (EPAM DIAL), the Faithfulness judge timed out. The Factual Correctness
+precision and recall judges produced invalid JSON. All three scores are blank.
+Answer Accuracy scored all five samples, with a final median of 0.25.
+The baseline examples show some claims unsupported by the retrieved excerpts.
+For example, the response to question 5 suggests a book, author, and webinars
+absent from the retrieved course material for that question.
