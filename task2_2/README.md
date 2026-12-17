@@ -63,3 +63,5 @@ The suite also checks Context Precision and Factual Correctness in F1, precision
 `EVALUATOR_MODEL` can select a separate LiteLLM model for judging and test-set generation. Use `RAGAS_JSON_SCHEMA=1` with endpoints that support OpenAI-compatible JSON Schema for the Answer Relevancy judge. `RAGAS_MAX_WORKERS` defaults to `1` for the single-slot local server.
 
 The final run reuses the five cached questions and references. The CSV pairs each baseline score with the final score and includes the mentor's final answer. The evaluation datasets record the mentor's answers, retrieved excerpts, and reference material for each run. [Pytest report](results/pytest-report.txt) · [Per-question comparison](results/metric-scores.csv) · [Final evaluation dataset](results/evaluation-dataset.json) · [Baseline evaluation dataset](results/baseline-evaluation-dataset.json)
+
+The EPAM DIAL run uses GPT-4.1 mini for the mentor and judge. Its report compares medians against the final local Qwen run. [DIAL report and artifacts](results/dial/report.md)
