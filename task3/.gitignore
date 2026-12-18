@@ -1,0 +1,17 @@
+.env
+.venv/
+.phoenix/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# Provided course materials kept locally, outside the submission.
+/theory.md
+/python/code_samples/
+/python/images/
+/python/architecture.md
+/python/development_guidelines.md
+/python/environment_configuration.md
+/python/practice.md

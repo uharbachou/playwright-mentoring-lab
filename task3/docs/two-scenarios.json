@@ -1,0 +1,69 @@
+{
+  "feature": "Mark Task as Completed",
+  "test_cases": [
+    {
+      "description": "Basic Flow - Mark Task as Completed",
+      "prerequisites": [
+        {
+          "action": "Add a task to the to-do list",
+          "data": "Sample task",
+          "expected_result": "Task \"Sample task\" appears in the to-do list as active"
+        }
+      ],
+      "steps": [
+        {
+          "action": "Check the checkbox next to the task",
+          "data": "Sample task",
+          "expected_result": "The checkbox is checked and the task is marked as completed"
+        },
+        {
+          "action": "Verify the task's visual appearance",
+          "data": "Sample task",
+          "expected_result": "The task is visually distinguished (e.g., strikethrough or faded text)"
+        },
+        {
+          "action": "Verify the 'items left' counter",
+          "data": null,
+          "expected_result": "The 'items left' counter has decreased by one"
+        }
+      ]
+    },
+    {
+      "description": "Reverse completion — verify that clearing the checkbox of a completed task marks it as active and increments the 'items left' counter by one.",
+      "prerequisites": [
+        {
+          "action": "Open the application",
+          "data": null,
+          "expected_result": "The application is loaded and the task list is displayed"
+        },
+        {
+          "action": "Create a task named \"Sample task\"",
+          "data": "Sample task",
+          "expected_result": "\"Sample task\" appears in the task list as an active task"
+        },
+        {
+          "action": "Mark \"Sample task\" as completed by checking its checkbox",
+          "data": "Sample task",
+          "expected_result": "\"Sample task\" is displayed as completed and the 'items left' counter reflects the reduced count"
+        }
+      ],
+      "steps": [
+        {
+          "action": "Clear the checkbox of \"Sample task\"",
+          "data": "Sample task",
+          "expected_result": "The checkbox of \"Sample task\" is unchecked"
+        },
+        {
+          "action": "Verify the status of \"Sample task\"",
+          "data": "Sample task",
+          "expected_result": "\"Sample task\" is displayed as active (not completed)"
+        },
+        {
+          "action": "Verify the 'items left' counter",
+          "data": null,
+          "expected_result": "The 'items left' counter has increased by one compared to its value before clearing the checkbox"
+        }
+      ]
+    }
+  ]
+}
