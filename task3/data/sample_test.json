@@ -1,0 +1,27 @@
+{
+  "description": "Mark Task as Completed - Basic Flow",
+  "prerequisites": [
+    {
+      "action": "Add task to to-do list",
+      "data": "Sample task",
+      "expected_result": "Task 'Sample task' is successfully added to the to-do list"
+    }
+  ],
+  "steps": [
+    {
+      "action": "Check the checkbox next to the task",
+      "data": "Sample task",
+      "expected_result": "Task is marked as completed"
+    },
+    {
+      "action": "Verify task visual appearance",
+      "data": "Sample task",
+      "expected_result": "Task has visual distinction (e.g., strikethrough or faded text)"
+    },
+    {
+      "action": "Check items left counter",
+      "data": null,
+      "expected_result": "Items left counter decreases by one"
+    }
+  ]
+}

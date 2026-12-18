@@ -1,0 +1,20 @@
+python-dotenv
+pydantic>=2
+langchain==0.3.30
+langchain-core==0.3.86
+langchain-community==0.3.31
+langchain-openai==0.3.35
+openinference-instrumentation-langchain==0.1.94
+pytest
+gherkin-official==43.1.1
+arize-phoenix==11.34.0
+arize-phoenix-client==5.1.0
+arize-phoenix-evals==0.29.0
+arize-phoenix-otel==0.17.3
+# Compatibility bounds for the Phoenix server and its legacy evaluation templates.
+pandas>=2.2,<3
+openai>=1.104,<2
+graphql-core==3.2.6
+fastapi==0.119.1
+httpx<0.29
+uvicorn==0.34.3
